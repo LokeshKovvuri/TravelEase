@@ -242,7 +242,7 @@ function Explore() {
               </MapContainer>
             </Box>
 
-            {mapTilesUnavailable && <Alert severity="warning" role="status" sx={{mt:1.5}}>Map background unavailable. Place search, pins and your itinerary still work. Try moving or zooming the map later.</Alert>}
+            {mapTilesUnavailable && <Alert severity="warning" role="status" sx={{mt:1.5}}>Map background unavailable. Place search, pins and your itinerary still work. {selectedDestination && <Link href={`https://www.openstreetmap.org/?mlat=${selectedDestination.lat}&mlon=${selectedDestination.lng}#map=13/${selectedDestination.lat}/${selectedDestination.lng}`} target="_blank" rel="noreferrer" sx={{fontWeight:800,color:"inherit",textDecoration:"underline"}}>Open selected pin in OpenStreetMap ↗</Link>}</Alert>}
             <Typography sx={{fontSize:11.5,color:"#AAB8CC",mt:1}}>Basemap: <Link href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenStreetMap contributors</Link> · <Link href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Report a basemap issue</Link></Typography>
             {selectedDestination ? (
               <Box sx={{ mt: 2, p: { xs: 2, md: 2.5 }, borderRadius: 3, border: "1px solid #303A51", background: "linear-gradient(120deg, rgba(91,75,255,.2), rgba(12,18,29,.95))", display: "flex", gap: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" } }}>

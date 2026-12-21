@@ -25,11 +25,17 @@ with sync_playwright() as p:
         expect(panel.get_by_text("matching places",exact=False)).to_be_visible(timeout=25000)
         expect(panel.get_by_role("button",name="Clear search and recenter")).to_be_enabled()
         assert panel.get_by_role("button").count()>2
+        if width in (390,1440):
+            panel.scroll_into_view_if_needed()
+            page.evaluate("document.querySelector('[aria-label=\"Search the map\"]').scrollIntoView({block:'center'})")
+            page.wait_for_timeout(500)
+            page.screenshot(path=f"/tmp/tea-map-search-suggestions-{width}.png")
         search.press("ArrowDown")
         page.keyboard.press("Enter")
         expect(panel.get_by_role("status")).to_contain_text("Selected pin:")
         expect(page.get_by_role("button",name="Add to itinerary")).to_be_visible()
         expect(page.get_by_text("Map background unavailable.",exact=False)).to_be_visible()
+        expect(page.get_by_role("link",name="Open selected pin in OpenStreetMap",exact=False)).to_be_visible()
         expect(page.get_by_role("link",name="Report a basemap issue")).to_have_attribute("href","https://www.openstreetmap.org/fixthemap")
         page.wait_for_timeout(1000)
         assert page.locator(".leaflet-overlay-pane path").count()>0
