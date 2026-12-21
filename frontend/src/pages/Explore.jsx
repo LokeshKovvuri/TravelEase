@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link as RouterLink, useNavigate, useSearchParams } from "react-router-dom";
 import { CircleMarker, MapContainer, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
 import {
   Alert,
@@ -17,6 +17,7 @@ import { DESTINATION_CATEGORIES, INDIA_DESTINATIONS } from "../data/indiaDestina
 import { addStop, moveStop, itineraryDistance } from "../data/itinerary";
 import "leaflet/dist/leaflet.css";
 import VectorBasemap from "../components/location/VectorBasemap";
+import FallbackCityLabels from "../components/location/FallbackCityLabels";
 import MapPlaceSearch from "../components/location/MapPlaceSearch";
 import { placeKey } from "../data/placeSearch";
 
@@ -43,18 +44,20 @@ const CATEGORY_COLOURS = {
 };
 
 
-function MapViewport({ destination, stops, fitVersion, mapStatus }) {
+function MapViewport({ destination, stops, fitVersion, mapStatus, searchPreview }) {
   const map = useMap();
 
   useEffect(() => {
     if (destination) {
-      map.flyTo([destination.lat, destination.lng], mapStatus === "ready" ? (destination.id ? 13 : 9) : 6, { duration: 0.7 });
+      map.flyTo([destination.lat, destination.lng], ["ready","partial"].includes(mapStatus) ? (destination.id ? 13 : 9) : 6, { duration: 0.7 });
+    } else if (searchPreview.length > 0) {
+      map.fitBounds(searchPreview.map(place=>[place.lat,place.lng]), {padding:[36,45],maxZoom:["ready","partial"].includes(mapStatus)?12:8,animate:false});
     } else if (stops.length > 0) {
       map.fitBounds(stops.map(stop => [stop.lat, stop.lng]), { padding: [30, 30], maxZoom: 9, animate: false });
     } else {
       map.flyTo(INDIA_CENTER, 5, { duration: 0.7 });
     }
-  }, [destination, map, stops, fitVersion, mapStatus]);
+  }, [destination, map, stops, fitVersion, mapStatus, searchPreview]);
 
   return null;
 }
@@ -62,6 +65,8 @@ function MapViewport({ destination, stops, fitVersion, mapStatus }) {
 
 function Explore() {
   const navigate = useNavigate();
+  const [searchParams]=useSearchParams();
+  const initialPlace=(searchParams.get("place")||"").slice(0,200);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [selectedDestination, setSelectedDestination] = useState(null);
@@ -69,6 +74,11 @@ function Explore() {
   const [fitVersion, setFitVersion] = useState(0);
   const [mapStatus, setMapStatus] = useState("loading");
   const [mapAttempt, setMapAttempt] = useState(0);
+  const [searchPreview,setSearchPreview]=useState([]);
+  const onMapResults=useCallback((places)=>{
+    setSearchPreview(current=>current.length===places.length&&current.every((p,i)=>placeKey(p)===placeKey(places[i]))?current:places);
+    if(places.length)setSelectedDestination(null);
+  },[]);
 
   const filteredDestinations = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -94,14 +104,16 @@ function Explore() {
     }
   }, [filteredDestinations, selectedDestination]);
 
-  const mapDestinations = useMemo(() => [
-    ...filteredDestinations.filter(destination => !stops.some(stop => placeKey(stop) === placeKey(destination))),
-    ...stops,
-    ...(selectedDestination?.id && !stops.some(stop => placeKey(stop) === placeKey(selectedDestination)) ? [selectedDestination] : []),
-  ], [filteredDestinations, stops, selectedDestination]);
+  const mapDestinations=useMemo(()=>{
+    const places=searchPreview.length?searchPreview:filteredDestinations;
+    const entries=[...places,...stops,...(selectedDestination?[selectedDestination]:[])];
+    return [...new Map(entries.map(p=>[placeKey(p),p])).values()];
+  },[filteredDestinations,stops,selectedDestination,searchPreview]);
+  const reserved=useMemo(()=>[...stops,...searchPreview,...(selectedDestination?[selectedDestination]:[])],[stops,searchPreview,selectedDestination]);
   const totalKm = itineraryDistance(stops);
   const fitItinerary = () => {
     setSelectedDestination(null);
+    setSearchPreview([]);
     setFitVersion(version => version + 1);
   };
   const handleAddStop = (destination) => {
@@ -114,6 +126,7 @@ function Explore() {
   };
 
   const resetMap = () => {
+    setSearchPreview([]);
     setQuery("");
     setCategory("All");
     setSelectedDestination(null);
@@ -213,14 +226,20 @@ function Explore() {
           </Box>
 
           <Box sx={{ order:{xs:1,lg:0}, minWidth: 0 }}>
-            <MapPlaceSearch onSelect={place=>{setQuery("");setCategory("All");setSelectedDestination(place);}} onRecenter={fitItinerary} selected={selectedDestination}/>
-            <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", position: "relative", isolation: "isolate", zIndex: 0, borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
+            <MapPlaceSearch initialPlace={initialPlace} onResults={onMapResults} onSelect={place=>{setQuery("");setCategory("All");setSearchPreview([]);setSelectedDestination(place);}} onRecenter={fitItinerary} selected={selectedDestination}/>
+            <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", position: "relative", isolation: "isolate", zIndex: 0, borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)",
+              "& .tea-map-city-label":{background:"rgba(242,250,246,.94)",color:"#163D4C",border:"1px solid #77929A",fontWeight:700,fontSize:11,boxShadow:"0 1px 4px #0002"},
+              "& .tea-map-selected-label":{background:"#152142",color:"#fff",border:"2px solid #A4B9FF",fontWeight:900,fontSize:13,boxShadow:"0 3px 12px #0006",maxWidth:180,whiteSpace:"normal",textAlign:"center",zIndex:700},
+              "& .tea-map-stop-label":{background:"#30245D",color:"#fff",fontWeight:800,fontSize:11,maxWidth:145,whiteSpace:"normal",textAlign:"center"},
+              "& .tea-map-result-label":{background:"#FFF",color:"#172C45",border:"1px solid #7896B2",fontWeight:800,fontSize:11,maxWidth:135,whiteSpace:"normal",textAlign:"center"} }}>
               <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%", background:"#B8D8EA" }}>
                 <VectorBasemap attempt={mapAttempt} onStatus={setMapStatus} />
-                <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} mapStatus={mapStatus} />
+                <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} mapStatus={mapStatus} searchPreview={searchPreview} />
+                {mapStatus!=="ready"&&<FallbackCityLabels reserved={reserved} onSelect={place=>{setSearchPreview([]);setSelectedDestination(place);}}/>}
                 {stops.length > 1 && <Polyline positions={stops.map(stop => [stop.lat, stop.lng])} pathOptions={{ color: "#8b7fff", weight: 4, dashArray: "9 8", opacity: .9 }} />}
                 {mapDestinations.map((destination) => {
                   const selected = selectedDestination && placeKey(selectedDestination) === placeKey(destination);
+                  const previewIndex=searchPreview.findIndex(place=>placeKey(place)===placeKey(destination));
                   const stopIndex = stops.findIndex(stop => placeKey(stop) === placeKey(destination));
                   return (
                     <CircleMarker
@@ -228,7 +247,7 @@ function Explore() {
                       center={[destination.lat, destination.lng]}
                       radius={selected || stopIndex >= 0 ? 10 : 6}
                       pathOptions={{ color: "#fff", weight: selected || stopIndex >= 0 ? 3 : 1.5, fillColor: CATEGORY_COLOURS[destination.category], fillOpacity: 0.95 }}
-                      eventHandlers={{ click: () => setSelectedDestination(destination) }}
+                      eventHandlers={{ click: () => {setSearchPreview([]);setSelectedDestination(destination);} }}
                     >
                       <Popup>
                         <strong>{destination.name}</strong><br />
@@ -236,17 +255,18 @@ function Explore() {
                         <span>{destination.category}</span><br />
                         <button type="button" disabled={stopIndex >= 0 || stops.length >= 12} onClick={() => handleAddStop(destination)}>{stopIndex >= 0 ? "In itinerary" : "Add this stop"}</button>
                       </Popup>
-                      {(stopIndex >= 0 || selected) && <Tooltip permanent direction="top" offset={[0,-8]}>{stopIndex >= 0 ? String(stopIndex + 1) : destination.name}</Tooltip>}
+                      {(stopIndex>=0||selected||previewIndex>=0)&&<Tooltip key={selected?"selected":stopIndex>=0?`stop-${stopIndex}`:`preview-${previewIndex}`} permanent direction={selected||stopIndex>=0?"top":previewIndex%2?"bottom":"top"} offset={previewIndex%2&&!selected&&stopIndex<0?[0,8]:[0,-8]} className={selected?"tea-map-selected-label":stopIndex>=0?"tea-map-stop-label":"tea-map-result-label"}>{stopIndex>=0?`${stopIndex+1} · ${destination.name}`:destination.name}</Tooltip>}
                     </CircleMarker>
                   );
                 })}
               </MapContainer>
-              <Box sx={{position:"absolute",top:12,right:12,zIndex:401,bgcolor:"rgba(9,18,32,.9)",borderRadius:1.5,color:"#fff",fontWeight:800,fontSize:10.5,px:1,py:.6,pointerEvents:"none"}}>{mapStatus==="ready"?"STREET MAP · OPENFREEMAP":"LOCAL GEOGRAPHIC OVERVIEW"}</Box>
+              <Box sx={{position:"absolute",top:12,right:12,zIndex:401,bgcolor:"rgba(9,18,32,.9)",borderRadius:1.5,color:"#fff",fontWeight:800,fontSize:10.5,px:1,py:.6,pointerEvents:"none"}}>{mapStatus==="ready"?"STREET MAP · OPENFREEMAP":mapStatus==="partial"?"STREET MAP · LIMITED DETAIL":"LOCAL GEOGRAPHIC OVERVIEW"}</Box>
             </Box>
 
             {mapStatus === "loading" && <Alert severity="info" sx={{mt:1.5}}>Loading the street map; the local overview and itinerary remain available.</Alert>}
+            {mapStatus==="partial"&&<Alert severity="info" sx={{mt:1.5}}>Some street-map detail could not load. Available street data and local place labels remain visible. <Button size="small" onClick={()=>setMapAttempt(n=>n+1)}>Retry street map</Button></Alert>}
             {mapStatus === "fallback" && <Alert severity="warning" role="status" sx={{mt:1.5}}>Street map unavailable. Showing a coarse local land-and-water overview, not streets. Place search, pins and your itinerary still work. <Button size="small" onClick={()=>setMapAttempt(n=>n+1)}>Retry street map</Button> {selectedDestination && <Link href={`https://www.openstreetmap.org/?mlat=${selectedDestination.lat}&mlon=${selectedDestination.lng}#map=13/${selectedDestination.lat}/${selectedDestination.lng}`} target="_blank" rel="noreferrer" sx={{fontWeight:800,color:"inherit",textDecoration:"underline"}}>Open selected pin in OpenStreetMap ↗</Link>}</Alert>}
-            <Typography sx={{fontSize:11.5,color:"#AAB8CC",mt:1}}>Basemap: <Link href="https://openfreemap.org/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenFreeMap</Link> · <Link href="https://openmaptiles.org/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>© OpenMapTiles</Link> · <Link href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenStreetMap contributors</Link> · <Link href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Report a basemap issue</Link> · Local overview: <Link href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Natural Earth</Link></Typography>
+            <Typography sx={{fontSize:11.5,color:"#AAB8CC",mt:1}}>Basemap: <Link href="https://openfreemap.org/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenFreeMap</Link> · <Link href="https://openmaptiles.org/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>© OpenMapTiles</Link> · <Link href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenStreetMap contributors</Link> · <Link href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Report a basemap issue</Link> · Local overview geography: <Link href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Natural Earth</Link> · Place names: <Link href="https://www.geonames.org/export/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>GeoNames</Link></Typography>
             {selectedDestination ? (
               <Box sx={{ mt: 2, p: { xs: 2, md: 2.5 }, borderRadius: 3, border: "1px solid #303A51", background: "linear-gradient(120deg, rgba(91,75,255,.2), rgba(12,18,29,.95))", display: "flex", gap: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" } }}>
                 <Box>

@@ -25,6 +25,7 @@ with sync_playwright() as p:
         expect(panel.get_by_text("matching places",exact=False)).to_be_visible(timeout=25000)
         expect(panel.get_by_role("button",name="Clear search and recenter")).to_be_enabled()
         assert panel.get_by_role("button").count()>2
+        expect(page.locator(".tea-map-result-label").get_by_text("Bengaluru",exact=True)).to_be_visible(timeout=12000)
         if width in (390,1440):
             panel.scroll_into_view_if_needed()
             page.evaluate("document.querySelector('[aria-label=\"Search the map\"]').scrollIntoView({block:'center'})")
@@ -40,17 +41,23 @@ with sync_playwright() as p:
         assert page.locator(".leaflet-tea-overview-land-pane path").count()>0
         expect(page.get_by_role("link",name="Report a basemap issue")).to_have_attribute("href","https://www.openstreetmap.org/fixthemap")
         page.wait_for_timeout(1000)
+        expect(page.locator(".tea-map-selected-label")).to_have_text("Bengaluru")
+        assert page.locator(".tea-map-city-label").count()>0
         assert page.locator(".leaflet-overlay-pane path").count()>0
         if width in (390,1440):
             panel.scroll_into_view_if_needed();page.evaluate("document.querySelector('[aria-label=\"Search the map\"]').scrollIntoView({block:'start'})");page.wait_for_timeout(500)
             page.screenshot(path=f"/tmp/tea-map-search-selected-{width}.png")
         page.get_by_role("button",name="Add to itinerary").click()
         expect(page.get_by_role("region",name="Your map itinerary").get_by_role("status")).to_contain_text("1 stop")
+        expect(page.locator(".tea-map-stop-label")).to_have_text("1 · Bengaluru")
         search.fill("noexistxyzzy");expect(panel.get_by_text("No matching places",exact=False)).to_be_visible()
         search.fill("12.97, 77.59");search.press("Enter")
         expect(panel.get_by_role("status")).to_contain_text("12.97, 77.59")
         expect(page.get_by_role("button",name="Find stays")).to_be_disabled()
         panel.get_by_role("button",name="Clear search and recenter").click();expect(search).to_have_value("")
+        page.goto(base+"/explore?place=Mumbai")
+        expect(page.get_by_role("textbox",name="Search map places")).to_have_value("Mumbai")
+        expect(page.locator(".tea-map-result-label").get_by_text("Mumbai",exact=True)).to_be_visible(timeout=15000)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
         assert not errors,errors
         print("PASS",width,"search, clear during load, keyboard, selected pin, itinerary, coordinates, no matches")
