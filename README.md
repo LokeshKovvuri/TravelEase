@@ -896,3 +896,8 @@ After you paste it into VS Code:
 git add README.md
 git commit -m "docs: update TravelEase documentation"
 git push
+
+### Local map itinerary
+Explore supports up to twelve ordered curated destination stops, map markers and a dashed straight-line connection. Search/filter results do not remove itinerary stops. Distances are geographic approximations, not routed journeys, schedules, availability or ETAs. The planner stores only page-local state. Live flight, train, bus and cab feeds are not connected; the existing travel pages retain provider handoffs for users to check current availability themselves. No new paid API is required.
+
+To verify: run `npm run test:providers` and `npm run build` from frontend. The optional `tests/map_itinerary_smoke.py` tests five viewport widths against a Vite preview on 127.0.0.1 port 4185 using mocked login and blocked external map tiles; set TEA_CHROMIUM_PATH to a Chromium executable.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import {
   Box,
   Button,
@@ -13,6 +13,7 @@ import {
 import { Explore as ExploreIcon, LocationOn, Search, HotelRounded, FlightRounded, TrainRounded, DirectionsBusRounded, LocalTaxiRounded, AutoAwesomeRounded, ArrowOutwardRounded } from "@mui/icons-material";
 
 import { DESTINATION_CATEGORIES, INDIA_DESTINATIONS } from "../data/indiaDestinations";
+import { addStop, moveStop, itineraryDistance } from "../data/itinerary";
 import "leaflet/dist/leaflet.css";
 
 
@@ -37,16 +38,18 @@ const CATEGORY_COLOURS = {
 };
 
 
-function MapViewport({ destination }) {
+function MapViewport({ destination, stops, fitVersion }) {
   const map = useMap();
 
   useEffect(() => {
     if (destination) {
       map.flyTo([destination.lat, destination.lng], 9, { duration: 0.7 });
+    } else if (stops.length > 0) {
+      map.fitBounds(stops.map(stop => [stop.lat, stop.lng]), { padding: [30, 30], maxZoom: 9, animate: false });
     } else {
       map.flyTo(INDIA_CENTER, 5, { duration: 0.7 });
     }
-  }, [destination, map]);
+  }, [destination, map, stops, fitVersion]);
 
   return null;
 }
@@ -57,6 +60,8 @@ function Explore() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [selectedDestination, setSelectedDestination] = useState(null);
+  const [stops, setStops] = useState([]);
+  const [fitVersion, setFitVersion] = useState(0);
 
   const filteredDestinations = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -81,6 +86,20 @@ function Explore() {
       setSelectedDestination(null);
     }
   }, [filteredDestinations, selectedDestination]);
+
+  const mapDestinations = useMemo(() => [
+    ...filteredDestinations.filter(destination => !stops.some(stop => stop.name === destination.name)),
+    ...stops,
+  ], [filteredDestinations, stops]);
+  const totalKm = itineraryDistance(stops);
+  const fitItinerary = () => {
+    setSelectedDestination(null);
+    setFitVersion(version => version + 1);
+  };
+  const handleAddStop = (destination) => {
+    setStops(current => addStop(current, destination));
+    setSelectedDestination(null);
+  };
 
   const handleFindStays = (destination) => {
     navigate(`/hotels?city=${encodeURIComponent(destination.city)}`);
@@ -122,8 +141,8 @@ function Explore() {
         <Box id="destination-map" sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 2, flexWrap: "wrap", mb: 2.2, scrollMarginTop: "84px" }}>
           <Box sx={{ maxWidth: 710 }}>
             <Typography className="tea-kicker">THE DISCOVERY MAP</Typography>
-            <Typography component="h2" sx={{ color: "#fff", mt: 0.6, fontSize: { xs: 24, sm: 30, md: 35 }, lineHeight: 1.2, fontWeight: 700, letterSpacing: "-.045em" }}>Discover India, place by place</Typography>
-            <Typography sx={{ color: "#a5b0c4", mt: 0.8, lineHeight: 1.65, fontSize: ".88rem" }}>Browse {INDIA_DESTINATIONS.length} curated highlights and find available stays near your destination.</Typography>
+            <Typography component="h2" sx={{ color: "#fff", mt: 0.6, fontSize: { xs: 24, sm: 30, md: 35 }, lineHeight: 1.2, fontWeight: 700, letterSpacing: "-.045em" }}>Build your India itinerary</Typography>
+            <Typography sx={{ color: "#a5b0c4", mt: 0.8, lineHeight: 1.65, fontSize: ".88rem" }}>Browse {INDIA_DESTINATIONS.length} curated highlights, select up to 12 stops and arrange a multi-stop journey. The map shows approximate place locations, not live transport.</Typography>
           </Box>
           <Link href="https://www.incredibleindia.gov.in/en/destinations" target="_blank" rel="noreferrer" sx={{ color: "#B7B0FF", fontSize: 12 }}>Official tourism directory ↗</Link>
         </Box>
@@ -189,22 +208,26 @@ function Explore() {
             <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
               <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
                 <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                <MapViewport destination={selectedDestination} />
-                {filteredDestinations.map((destination) => {
+                <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} />
+                {stops.length > 1 && <Polyline positions={stops.map(stop => [stop.lat, stop.lng])} pathOptions={{ color: "#8b7fff", weight: 4, dashArray: "9 8", opacity: .9 }} />}
+                {mapDestinations.map((destination) => {
                   const selected = selectedDestination?.name === destination.name;
+                  const stopIndex = stops.findIndex(stop => stop.name === destination.name);
                   return (
                     <CircleMarker
                       key={destination.name}
                       center={[destination.lat, destination.lng]}
-                      radius={selected ? 10 : 6}
-                      pathOptions={{ color: "#fff", weight: selected ? 3 : 1.5, fillColor: CATEGORY_COLOURS[destination.category], fillOpacity: 0.95 }}
+                      radius={selected || stopIndex >= 0 ? 10 : 6}
+                      pathOptions={{ color: "#fff", weight: selected || stopIndex >= 0 ? 3 : 1.5, fillColor: CATEGORY_COLOURS[destination.category], fillOpacity: 0.95 }}
                       eventHandlers={{ click: () => setSelectedDestination(destination) }}
                     >
                       <Popup>
                         <strong>{destination.name}</strong><br />
                         {destination.city}, {destination.state}<br />
-                        <span>{destination.category}</span>
+                        <span>{destination.category}</span><br />
+                        <button type="button" disabled={stopIndex >= 0 || stops.length >= 12} onClick={() => handleAddStop(destination)}>{stopIndex >= 0 ? "In itinerary" : "Add this stop"}</button>
                       </Popup>
+                      {stopIndex >= 0 && <Tooltip permanent direction="top" offset={[0,-8]}>{String(stopIndex + 1)}</Tooltip>}
                     </CircleMarker>
                   );
                 })}
@@ -217,13 +240,51 @@ function Explore() {
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}><LocationOn sx={{ color: CATEGORY_COLOURS[selectedDestination.category] }} /><Typography sx={{ color: "#fff", fontWeight: 900, fontSize: 19 }}>{selectedDestination.name}</Typography></Box>
                   <Typography sx={{ color: "#B0B8C7", mt: 0.5 }}>{selectedDestination.city}, {selectedDestination.state} · {selectedDestination.note}</Typography>
                 </Box>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                <Button onClick={() => handleAddStop(selectedDestination)} disabled={stops.length >= 12 || stops.some(stop => stop.name === selectedDestination.name)} variant="outlined" sx={{ color: "#D8D1FF", textTransform: "none", borderColor: "#8B7FFF" }}>Add to itinerary</Button>
                 <Button startIcon={<ExploreIcon />} onClick={() => handleFindStays(selectedDestination)} sx={{ flexShrink: 0, borderRadius: 2, color: "#fff", fontWeight: 800, textTransform: "none", background: "linear-gradient(135deg, #6C63FF, #00AEEF)" }}>Find stays</Button>
+                </Box>
               </Box>
             ) : (
               <Box sx={{ mt: 2, display: "flex", flexWrap: "wrap", gap: 1.25, color: "#9BA4B5", fontSize: 12 }}>
                 {Object.entries(CATEGORY_COLOURS).map(([label, colour]) => <Box key={label} sx={{ display: "flex", alignItems: "center", gap: 0.6 }}><Box sx={{ width: 8, height: 8, borderRadius: "50%", background: colour }} />{label}</Box>)}
               </Box>
             )}
+            <Box component="section" aria-labelledby="itinerary-heading" sx={{ mt: 2, p: { xs: 2, md: 2.5 }, borderRadius: 3.5, border: "1px solid #303A51", background: "#101725" }}>
+              <Box sx={{ display: "flex", alignItems: "start", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
+                <Box>
+                  <Typography id="itinerary-heading" component="h3" sx={{ color: "#fff", fontSize: 20, fontWeight: 900 }}>Your map itinerary</Typography>
+                  <Typography role="status" sx={{ color: "#b8bdcb", fontSize: 13 }}>{stops.length} {stops.length === 1 ? "stop" : "stops"} · {Math.round(totalKm).toLocaleString("en-IN")} km straight-line total</Typography>
+                </Box>
+                <Box sx={{ display: "flex", gap: .5 }}>
+                  <Button disabled={!stops.length} onClick={fitItinerary} sx={{ color: "#B7B0FF", textTransform: "none" }}>Show route</Button>
+                  <Button disabled={!stops.length} onClick={() => setStops([])} sx={{ color: "#F5AE9B", textTransform: "none" }}>Clear itinerary</Button>
+                </Box>
+              </Box>
+              {stops.length === 0 ? <Typography sx={{ color: "#9BA4B5", mt: 2 }}>Choose a destination on the map or list and add it as a stop. Reorder stops for your own travel plan.</Typography> :
+                <Box component="ol" sx={{ listStyle: "none", p: 0, m: 0, mt: 2, display: "grid", gap: 1 }}>
+                  {stops.map((stop, index) => <Box component="li" key={stop.name} sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", bgcolor: "#0C121D", borderRadius: 2, p: 1.25 }}>
+                    <Box component="span" sx={{ color: "#D5CBFF", fontWeight: 900, borderRadius: 99, bgcolor: "#292247", p: "4px 9px" }}>{index + 1}</Box>
+                    <Box sx={{ flex: 1, minWidth: 100 }}><Typography sx={{ color: "#fff", fontWeight: 800, fontSize: 13 }}>{stop.name}</Typography><Typography sx={{ color: "#9BA4B5", fontSize: 11 }}>{stop.city}</Typography></Box>
+                    <Box sx={{ display: "flex", flexWrap: "wrap" }}>
+                      <Button size="small" aria-label={`Move ${stop.name} earlier`} disabled={index === 0} onClick={() => { setSelectedDestination(null); setStops(current => moveStop(current,index,-1)); }} sx={{ minWidth: 36, color: "#B7B0FF" }}>↑</Button>
+                      <Button size="small" aria-label={`Move ${stop.name} later`} disabled={index === stops.length - 1} onClick={() => { setSelectedDestination(null); setStops(current => moveStop(current,index,1)); }} sx={{ minWidth: 36, color: "#B7B0FF" }}>↓</Button>
+                      <Button size="small" onClick={() => { setSelectedDestination(null); setStops(current => current.filter(item => item.name !== stop.name)); }} aria-label={`Remove ${stop.name}`} sx={{ minWidth: 36, color: "#F5AE9B" }}>×</Button>
+                    </Box>
+                  </Box>)}
+                </Box>
+              }
+              <Typography sx={{ color: "#B8BDCB", fontSize: 12, mt: 2 }}>Dashed lines join your selected stops directly. This is a rough geographic plan, not road routing, a timetable, a fare or a journey-time estimate. Stops reset when you leave this page.</Typography>
+            </Box>
+            <Box component="section" aria-labelledby="transport-data-heading" sx={{ mt: 2, p: { xs: 2, md: 2.5 }, border: "1px solid #303A51", borderRadius: 3.5, background: "#101725" }}>
+              <Typography id="transport-data-heading" component="h3" sx={{ color: "#fff", fontSize: 18, fontWeight: 900, mb: 1 }}>Travel data availability</Typography>
+              <Typography sx={{ color: "#9BA4B5", fontSize: 13, mb: 1.5 }}>TEA has no verified live transit feed connected. Map locations use our curated list; schedules, live positions and fares are not displayed here.</Typography>
+              {[["Flight","/flights"],["Train","/trains"],["Bus","/buses"],["Cab","/cabs"]].map(([label,path]) => <Box key={path} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, py: 1, borderTop: "1px solid #283246" }}>
+                <Typography sx={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{label}</Typography>
+                <Chip size="small" label="Live unavailable" sx={{ color: "#FFC79C", bgcolor: "#392A27" }} />
+                <RouterLink to={path} style={{ color: "#BCB4FF", fontSize: 12 }}>Check options ↗</RouterLink>
+              </Box>)}
+            </Box>
           </Box>
         </Box>
       </Container>
