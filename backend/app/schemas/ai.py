@@ -23,8 +23,15 @@ class TripPlanHotel(BaseModel):
     image_url: str | None = None
 
 
+class TripPlanDay(BaseModel):
+    day: int = Field(ge=1, le=31)
+    summary: str = Field(min_length=1, max_length=500)
+    places: list[str] = Field(default_factory=list, max_length=4)
+
+
 class TripPlanResponse(BaseModel):
     advice: str
     recommendations: list[TripPlanHotel]
     provider: str
     notice: str | None = None
+    days: list[TripPlanDay] = Field(default_factory=list)

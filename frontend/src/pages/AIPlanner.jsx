@@ -30,7 +30,7 @@ function AIPlanner() {
   const [budget, setBudget] = useState("");
   const [nights, setNights] = useState(2);
   const [interests, setInterests] = useState("");
-  const [question, setQuestion] = useState("Help me choose a stay.");
+  const [question, setQuestion] = useState("Help me plan my trip.");
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -46,7 +46,7 @@ function AIPlanner() {
         budget_per_night: budget ? Number(budget) : null,
         nights: Number(nights),
         interests: interests.trim() || null,
-        question: question.trim() || "Help me choose a stay.",
+        question: question.trim() || "Help me plan my trip.",
       });
       setPlan(response.data);
     } catch (requestError) {
@@ -78,10 +78,10 @@ function AIPlanner() {
             </Typography>
           </Box>
           <Typography sx={{ mt: 0.8, fontSize: { xs: 28, md: 38 }, fontWeight: 900, letterSpacing: "-1px" }}>
-            Plan a stay with confidence
+            Plan your trip with confidence
           </Typography>
           <Typography sx={{ mt: 1, color: "#929CAF" }}>
-            Tell the planner what matters to you. It uses the current TravelEase hotel catalogue, not invented inventory.
+            Plan around your destination, time and budget. Recommendations use the TEA hotel catalogue; suggestions are not verified live availability.
           </Typography>
         </Box>
 
@@ -127,13 +127,14 @@ function AIPlanner() {
                 minRows={3}
                 sx={{ ...fieldStyle, gridColumn: { xs: "auto", md: "1 / -1" } }}
               />
+              <Typography sx={{ color: "#B5BDCF", fontSize: 12, gridColumn: { xs: "auto", md: "1 / -1" } }}>When AI is configured, your trip preferences are sent to the selected AI provider. Avoid personal details. Verify travel suggestions before booking.</Typography>
               <Button
                 type="submit"
                 disabled={loading}
                 startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <Send />}
                 sx={{ ...primaryButtonStyle, gridColumn: { xs: "auto", md: "1 / -1" } }}
               >
-                {loading ? "Planning your stay…" : "Create trip plan"}
+                {loading ? "Planning your trip…" : "Create trip plan"}
               </Button>
             </Box>
           </CardContent>
@@ -147,7 +148,7 @@ function AIPlanner() {
               <Typography sx={{ fontSize: 19, fontWeight: 900 }}>Your trip plan</Typography>
               <Chip
                 size="small"
-                label={plan.provider === "openai" ? "OpenAI-powered" : "Live catalogue planner"}
+                label={plan.provider === "groq" ? "Groq-powered" : plan.provider === "openai" ? "OpenAI-powered" : "Local catalogue planner"}
                 sx={{ color: "#D6D2FF", border: "1px solid rgba(154,143,255,.45)", background: "rgba(120,105,255,.12)" }}
               />
             </Box>
@@ -160,9 +161,23 @@ function AIPlanner() {
               </CardContent>
             </Card>
 
+            {!!plan.days?.length && <Box sx={{ mt: 2.5 }}>
+              <Typography sx={{ fontSize: 18, fontWeight: 900, mb: 1.5 }}>Suggested itinerary</Typography>
+              <Alert severity="info" sx={{ mb: 1.5 }}>AI suggestions are not verified travel availability. Search each place on TEA’s map before adding it to your itinerary.</Alert>
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 1.5 }}>
+                {plan.days.map(day => <Card key={day.day} sx={panelStyle}><CardContent>
+                  <Chip size="small" label={`Day ${day.day}`} sx={{ color: "#DDD9FF", bgcolor: "#38305B", mb: 1 }}/>
+                  <Typography sx={{ color: "#E0E3EA", lineHeight: 1.65, overflowWrap: "anywhere" }}>{day.summary}</Typography>
+                  <Box sx={{ display: "flex", gap: .8, flexWrap: "wrap", mt: 1.5 }}>
+                    {day.places.map((place, i) => <Button key={`${place}-${i}`} size="small" startIcon={<LocationOn/>} onClick={() => navigate(`/explore?place=${encodeURIComponent(place)}`)} sx={{ color: "#D4CCFF", bgcolor: "#272541", textTransform: "none", maxWidth: "100%", overflowWrap: "anywhere", whiteSpace: "normal" }}>{place}</Button>)}
+                  </Box>
+                </CardContent></Card>)}
+              </Box>
+            </Box>}
+
             <Typography sx={{ mt: 3, mb: 1.25, fontWeight: 800 }}>Recommended stays</Typography>
             {plan.recommendations.length === 0 ? (
-              <Alert severity="info">No current stay matches those details. Try another destination or a higher budget.</Alert>
+              <Alert severity="info">No listed stay matches those details. Try another destination or a higher budget.</Alert>
             ) : (
               <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 1.5 }}>
                 {plan.recommendations.map((hotel) => (
