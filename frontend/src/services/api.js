@@ -1,12 +1,11 @@
 import axios from "axios";
+import { API_BASE_URL } from "../utils/constant";
 
 
 const api = axios.create({
 
-  baseURL: (
-    import.meta.env.VITE_API_BASE_URL ||
-    "http://127.0.0.1:8000/api/v1"
-  ).replace(/\/$/, ""),
+  baseURL: API_BASE_URL,
+  timeout: 90000,
 
   headers: {
     "Content-Type":
@@ -41,21 +40,6 @@ api.interceptors.request.use(
     }
 
 
-    console.log(
-      "API REQUEST:",
-      {
-        method:
-          config.method?.toUpperCase(),
-
-        url:
-          config.url,
-
-        hasToken:
-          Boolean(token),
-      }
-    );
-
-
     return config;
 
   },
@@ -88,12 +72,6 @@ api.interceptors.response.use(
 
 
     if (status === 401) {
-
-      console.error(
-        "401 Unauthorized:",
-        error.response?.data
-      );
-
 
       // ------------------------------------------------------
       // Remove invalid token

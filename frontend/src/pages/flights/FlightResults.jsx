@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import ExternalBookingCards from "../../components/travel/ExternalBookingCards";
 
 import {
   Box,
@@ -332,6 +333,8 @@ function FlightResults() {
 
         </Box>
 
+
+        <ExternalBookingCards type="flight" />
 
         {/* =====================================================
             EMPTY STATE

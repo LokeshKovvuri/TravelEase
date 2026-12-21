@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import ExternalBookingCards from "../components/travel/ExternalBookingCards";
 
 import {
   Box,
@@ -35,7 +36,7 @@ const collections = [
   },
   {
     title: "Plan rail and road travel",
-    text: "Compare live train, bus and cab availability while we complete transport checkout.",
+    text: "Browse TEA’s catalogue and check live availability on external providers.",
     action: "Browse trains",
     path: "/trains",
     icon: Train,
@@ -65,7 +66,7 @@ function Offers() {
             Choose your next journey
           </Typography>
           <Typography sx={{ mt: 1.2, color: "#909AAF", fontSize: 16 }}>
-            We show real inventory and fares instead of unverified discount claims. Explore the travel options already ready to reserve.
+            Explore TEA’s catalogue and external booking options. Check provider sites for current prices and availability.
           </Typography>
         </Box>
 
@@ -103,6 +104,8 @@ function Offers() {
             );
           })}
         </Box>
+
+        <ExternalBookingCards />
 
         <Box sx={{ mt: 3, display: "flex", gap: 1.5, alignItems: "flex-start", p: 2, borderRadius: 3, background: "rgba(108,99,255,.09)", border: "1px solid rgba(137,125,255,.22)" }}>
           <LocalOffer sx={{ mt: 0.2, color: "#AA9FFF" }} />

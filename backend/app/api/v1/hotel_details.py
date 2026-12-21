@@ -91,25 +91,25 @@ async def get_hotel_details(
     - Average rating
     """
     hotel = db.query(Hotel).filter(Hotel.id == hotel_id).first()
-    
+
     if not hotel:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Hotel not found"
         )
-    
+
     # Get reviews with user info
     reviews = db.query(Review).filter(Review.hotel_id == hotel_id).all()
-    
+
     # Calculate average rating
     avg_rating = calculate_average_rating(reviews)
-    
+
     # Get amenities based on rating
     amenities = get_amenities_by_rating(avg_rating if avg_rating > 0 else hotel.rating)
-    
+
     # Get rooms
     rooms = db.query(Room).filter(Room.hotel_id == hotel_id).all()
-    
+
     # Prepare response
     review_responses = [
         {
@@ -123,7 +123,7 @@ async def get_hotel_details(
         }
         for review in reviews
     ]
-    
+
     return HotelDetailResponse(
         id=hotel.id,
         name=hotel.name,
@@ -152,19 +152,19 @@ async def get_related_hotels(
     Get related hotels in the same city (excluding the current hotel)
     """
     current_hotel = db.query(Hotel).filter(Hotel.id == hotel_id).first()
-    
+
     if not current_hotel:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Hotel not found"
         )
-    
+
     # Get up to 6 related hotels in the same city
     related_hotels = db.query(Hotel).filter(
         Hotel.city == current_hotel.city,
         Hotel.id != hotel_id
     ).limit(6).all()
-    
+
     return related_hotels
 
 
@@ -177,15 +177,15 @@ async def get_hotel_rooms(
     Get all rooms for a specific hotel
     """
     hotel = db.query(Hotel).filter(Hotel.id == hotel_id).first()
-    
+
     if not hotel:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Hotel not found"
         )
-    
+
     rooms = db.query(Room).filter(Room.hotel_id == hotel_id).all()
-    
+
     return [
         {
             "id": room.id,
@@ -213,17 +213,17 @@ async def get_hotel_reviews(
     Get paginated reviews for a specific hotel
     """
     hotel = db.query(Hotel).filter(Hotel.id == hotel_id).first()
-    
+
     if not hotel:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Hotel not found"
         )
-    
+
     reviews = db.query(Review).filter(
         Review.hotel_id == hotel_id
     ).offset(skip).limit(limit).all()
-    
+
     return [
         {
             "id": review.id,
@@ -250,16 +250,16 @@ async def get_hotel_stats(
     - Total bookings
     """
     hotel = db.query(Hotel).filter(Hotel.id == hotel_id).first()
-    
+
     if not hotel:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Hotel not found"
         )
-    
+
     reviews = db.query(Review).filter(Review.hotel_id == hotel_id).all()
     avg_rating = calculate_average_rating(reviews)
-    
+
     return {
         "hotel_id": hotel_id,
         "hotel_name": hotel.name,
