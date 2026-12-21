@@ -1,10 +1,15 @@
 """Auth must not misrepresent outage as invalid credentials or expose internals."""
+import os
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
 from fastapi import HTTPException
 from sqlalchemy.exc import OperationalError
+
+# Tests import the router and mock its service; initialize only a local DB engine
+# when no database configuration is present (including clean CI runners).
+os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite:///:memory:")
 from app.api.v1.auth import login
 from app.services.user_service import InvalidCredentialsError
 
