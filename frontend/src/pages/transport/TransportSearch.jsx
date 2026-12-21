@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 
 import {
   Alert,
@@ -9,12 +10,14 @@ import {
   CircularProgress,
   Container,
   Divider,
+  FormControl, InputLabel, Select, MenuItem, IconButton,
   TextField,
   Typography,
 } from "@mui/material";
 
 import {
   DirectionsBus,
+  SwapHoriz, FlightTakeoff, Hotel, Explore,
   LocalTaxi,
   LocationOn,
   Route,
@@ -65,10 +68,16 @@ const transport = {
 
 function TransportSearch({ type }) {
   const config = transport[type];
+  const location = useLocation();
+  const initial = location.state || {};
   const TransportIcon = config.icon;
   const [results, setResults] = useState([]);
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
+  const [origin, setOrigin] = useState(initial.origin || "");
+  const [destination, setDestination] = useState(initial.destination || "");
+  const [date, setDate] = useState("");
+  const [sort, setSort] = useState("departure");
+  const [busType, setBusType] = useState("all");
+  const [searchedRoute, setSearchedRoute] = useState(null);
   const [vehicleType, setVehicleType] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -84,17 +93,19 @@ function TransportSearch({ type }) {
     const cleanDestination = clear ? "" : destination.trim();
     const cleanVehicleType = clear ? "" : vehicleType.trim();
 
-    if (search && type === "train" && (!cleanOrigin || !cleanDestination)) {
-      setError("Enter both departure and arrival cities to search trains.");
+    if (search && type !== "cab" && (!cleanOrigin || !cleanDestination || cleanOrigin.toLowerCase() === cleanDestination.toLowerCase())) {
+      setError("Enter two different departure and arrival cities to search.");
       return;
     }
 
     setLoading(true);
+    setSearchedRoute(null);
+    setHasSearched(false);
     setError("");
 
     try {
       const hasFilters = Boolean(
-        cleanOrigin || cleanDestination || cleanVehicleType
+        cleanOrigin || cleanDestination || cleanVehicleType || (!clear && date)
       );
       const response = await api.get(
         search && hasFilters ? config.searchEndpoint : config.endpoint,
@@ -104,15 +115,19 @@ function TransportSearch({ type }) {
               origin: cleanOrigin || undefined,
               destination: cleanDestination || undefined,
               vehicle_type: type === "cab" ? cleanVehicleType || undefined : undefined,
+              departure_date: type === "bus" && date ? date + "T00:00:00" : undefined,
             }
             : undefined,
         }
       );
 
-      setResults(response.data || []);
+      setResults(Array.isArray(response.data) ? response.data : []);
+      setSearchedRoute(search && hasFilters ? { origin: cleanOrigin, destination: cleanDestination, date: type === "bus" ? date : "" } : null);
+      setBusType("all");
       setHasSearched(search && hasFilters);
     } catch (requestError) {
       setResults([]);
+      setSearchedRoute(null);
       setError(
         requestError.response?.data?.detail ||
         `Unable to load ${config.label.toLowerCase()} right now. Please try again.`
@@ -123,7 +138,7 @@ function TransportSearch({ type }) {
   };
 
   useEffect(() => {
-    loadResults();
+    loadResults({search: Boolean(initial.origin && initial.destination)});
     // Each route provides a fixed transport type; this fetch intentionally runs once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type]);
@@ -132,9 +147,13 @@ function TransportSearch({ type }) {
     setOrigin("");
     setDestination("");
     setVehicleType("");
+    setDate("");
+    setBusType("all");
     loadResults({ clear: true });
   };
 
+  const types = [...new Set(results.map(item => item.bus_type).filter(Boolean))];
+  const visible = results.filter(item => busType === "all" || item.bus_type === busType).sort((a,b) => sort === "fare" ? Number(a.price ?? a.base_fare ?? a.economy_price) - Number(b.price ?? b.base_fare ?? b.economy_price) : new Date(a.departure_time || 0) - new Date(b.departure_time || 0));
   return (
     <Box
       sx={{
@@ -145,7 +164,10 @@ function TransportSearch({ type }) {
       }}
     >
       <Container maxWidth="lg">
-        <Box sx={{ mb: 3 }}>
+        <Box component="nav" aria-label="Travel modes" sx={{display:"flex",gap:1,flexWrap:"wrap",mb:2.5}}>
+          {[[Explore,"Explore","/explore"],[FlightTakeoff,"Flights","/flights"],[Train,"Trains","/trains"],[DirectionsBus,"Buses","/buses"],[LocalTaxi,"Cabs","/cabs"],[Hotel,"Stays","/hotels"]].map(([Icon,label,path]) => <Button key={path} component={RouterLink} to={path} state={{origin,destination}} startIcon={<Icon fontSize="small" />} aria-current={path === "/" + config.label.toLowerCase() ? "page" : undefined} sx={{textTransform:"none",borderRadius:2.5,border:"1px solid #344156",color:path === "/" + config.label.toLowerCase() ? config.accent : "#C7D1E3",bgcolor:path === "/" + config.label.toLowerCase() ? config.accent + "20":"#111B2A",minHeight:42}}>{label}</Button>)}
+        </Box>
+        <Box sx={{ mb: 3, borderRadius: 4, p:{xs:2,md:3}, border:"1px solid #344156", background:`linear-gradient(120deg, #111C2E, ${config.accent}15)` }}>
           <Typography
             sx={{
               color: config.accent,
@@ -173,7 +195,7 @@ function TransportSearch({ type }) {
           }}
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "minmax(0,1fr)", sm: "repeat(2,minmax(0,1fr))", xl: type === "cab" ? "repeat(3,minmax(0,1fr)) auto" : "repeat(2,minmax(0,1fr)) auto" },
+            gridTemplateColumns: { xs: "minmax(0,1fr)", md: "minmax(0,1fr) auto minmax(0,1fr)", xl: "minmax(0,1fr) auto minmax(0,1fr) minmax(0,.8fr) auto" },
             gap: 1,
             p: 1,
             mb: 2.5,
@@ -191,6 +213,7 @@ function TransportSearch({ type }) {
             InputProps={{ startAdornment: <LocationOn sx={{ mr: 1, color: config.accent }} /> }}
             sx={fieldStyle}
           />
+          <IconButton aria-label="Swap departure and arrival" onClick={() => {setOrigin(destination);setDestination(origin);}} sx={{color:config.accent,justifySelf:{xs:"center",md:"auto"},border:"1px solid #344156",height:44,width:44}}><SwapHoriz /></IconButton>
           <TextField
             size="small"
             value={destination}
@@ -199,6 +222,7 @@ function TransportSearch({ type }) {
             InputProps={{ startAdornment: <Route sx={{ mr: 1, color: config.accent }} /> }}
             sx={fieldStyle}
           />
+          {type === "bus" && <TextField type="date" size="small" value={date} label="Departure on/after (optional)" onChange={event => setDate(event.target.value)} slotProps={{inputLabel:{shrink:true}}} sx={fieldStyle} />}
           {type === "cab" && (
             <TextField
               size="small"
@@ -212,7 +236,7 @@ function TransportSearch({ type }) {
             type="submit"
             disabled={loading}
             startIcon={<Search />}
-            sx={{ ...primaryButton(config.accent), minHeight: 44, gridColumn: { sm: type === "cab" ? "auto" : "1 / -1", xl: "auto" } }}
+            sx={{ ...primaryButton(config.accent), minHeight: 44, gridColumn: { md: "1 / -1", xl: type === "train" ? "4 / -1" : "auto" } }}
           >
             {loading ? "Searching" : searchLabel}
           </Button>
@@ -220,19 +244,28 @@ function TransportSearch({ type }) {
 
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-        <ExternalBookingCards type={type} />
+        {searchedRoute && <Box sx={{p:2,mb:2,borderRadius:3,border:"1px solid #344156",bgcolor:"#111C2E"}} role="status">
+          <Typography sx={{fontWeight:850}}>{searchedRoute.origin || "Any origin"} → {searchedRoute.destination || "Any destination"}</Typography>
+          <Typography sx={{color:"#B4C1D2",fontSize:13}}>{searchedRoute.date ? "On/after " + searchedRoute.date : "Any date"} · TEA catalog search only. Confirm details independently.</Typography>
+        </Box>}
+        <Alert severity="info" sx={{mb:2}}>TEA catalog listings are not verified live provider inventory. For current seats, fares and booking, continue to an external provider.</Alert>
+        <ExternalBookingCards type={type} journey={searchedRoute} />
+        {results.length > 0 && <Box sx={{display:"flex",flexWrap:"wrap",gap:1,mb:2}}>
+          {type === "bus" && <FormControl size="small" sx={{minWidth:150}}><InputLabel id="bus-type-label">Bus type</InputLabel><Select value={busType} onChange={e=>setBusType(e.target.value)} labelId="bus-type-label" label="Bus type"><MenuItem value="all">All types</MenuItem>{types.map(value=><MenuItem key={value} value={value}>{value}</MenuItem>)}</Select></FormControl>}
+          <FormControl size="small" sx={{minWidth:150}}><InputLabel id="transport-sort">Sort catalog</InputLabel><Select value={sort} onChange={e=>setSort(e.target.value)} labelId="transport-sort" label="Sort catalog"><MenuItem value="departure">Departure</MenuItem><MenuItem value="fare">Listed fare</MenuItem></Select></FormControl>
+        </Box>}
 
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 1.5 }}>
           <Box>
             <Typography sx={{ fontWeight: 800, fontSize: 18 }}>
-              {hasSearched ? "Matching services" : `Available ${config.label.toLowerCase()}`}
+              {hasSearched ? "Matching catalog services" : `TEA ${config.label.toLowerCase()} catalog`}
             </Typography>
             <Typography sx={{ color: "#788398", fontSize: 13, mt: 0.3 }}>
-              {loading ? "Updating results…" : `${results.length} option${results.length === 1 ? "" : "s"} found`}
+              {loading ? "Updating results…" : `${visible.length} catalog option${visible.length === 1 ? "" : "s"} found`}
             </Typography>
           </Box>
           {hasSearched && (
-            <Button onClick={showAll} sx={{ color: "#B6B0FF", textTransform: "none" }}>
+            <Button disabled={loading} onClick={showAll} sx={{ color: "#B6B0FF", textTransform: "none" }}>
               Show all
             </Button>
           )}
@@ -245,20 +278,20 @@ function TransportSearch({ type }) {
           </Box>
         )}
 
-        {!loading && results.length === 0 && (
+        {!loading && visible.length === 0 && (
           <Box sx={emptyState}>
             <TransportIcon sx={{ color: config.accent, fontSize: 38 }} />
-            <Typography sx={{ mt: 1.5, fontWeight: 800 }}>No {config.label.toLowerCase()} found</Typography>
+            <Typography sx={{ mt: 1.5, fontWeight: 800 }}>No matching {config.label.toLowerCase()} in the catalog</Typography>
             <Typography sx={{ mt: 0.5, color: "#858FA3", fontSize: 14 }}>
-              Try a different route or browse all current services.
+              Try a different route or filter, or check a provider directly.
             </Typography>
-            {hasSearched && <Button onClick={showAll} sx={{ mt: 1.5, color: "#C1BCFF" }}>Show all {config.label.toLowerCase()}</Button>}
+            {hasSearched && <Button disabled={loading} onClick={showAll} sx={{ mt: 1.5, color: "#C1BCFF" }}>Show all {config.label.toLowerCase()}</Button>}
           </Box>
         )}
 
-        {!loading && results.length > 0 && (
+        {!loading && visible.length > 0 && (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-            {results.map((item) => (
+            {visible.map((item) => (
               <TransportCard key={item.id} item={item} type={type} />
             ))}
           </Box>
@@ -273,9 +306,9 @@ function TransportSearch({ type }) {
             background: "rgba(255,255,255,0.025)",
           }}
         >
-          <Typography sx={{ fontWeight: 800, fontSize: 14 }}>Availability is live. Checkout is coming next.</Typography>
+          <Typography sx={{ fontWeight: 800, fontSize: 14 }}>Compare catalog information; confirm with providers.</Typography>
           <Typography sx={{ mt: 0.5, color: "#8791A6", fontSize: 13 }}>
-            This release lets you compare current {config.singular} services without presenting an incomplete purchase flow. Transport booking will be enabled once seat selection and the same secure payment safeguards are available for these services.
+            TEA does not have a verified live {config.singular} inventory feed. Confirm availability, boarding and drop-off points, price and cancellation terms directly with the provider.
           </Typography>
         </Box>
       </Container>
@@ -291,8 +324,8 @@ function TransportCard({ item, type }) {
   const price = isCab ? item.base_fare : (type === "bus" ? item.price : item.economy_price);
   const isAvailable = isCab ? Boolean(item.available) : item.available_seats > 0;
   const seatsText = isCab
-    ? (isAvailable ? "Available now" : "Currently unavailable")
-    : `${item.available_seats} of ${item.total_seats} seats available`;
+    ? (isAvailable ? "Listed as available" : "Listed as unavailable")
+    : `${item.available_seats} of ${item.total_seats} seats listed`;
 
   return (
     <Card
@@ -310,7 +343,7 @@ function TransportCard({ item, type }) {
           <Typography sx={{ mt: 0.35, color: "#7F8A9E", fontSize: 13 }}>{reference} · {isCab ? item.vehicle_type : (type === "bus" ? item.bus_type : "Rail service")}</Typography>
         </Box>
         <Chip
-          label={item.status}
+          label={`Catalog · ${item.status}`}
           size="small"
           sx={{
             color: isAvailable ? "#4BE0A5" : "#FF9A9A",
@@ -333,7 +366,7 @@ function TransportCard({ item, type }) {
 
       <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 2, flexWrap: "wrap" }}>
         <Box>
-          <Typography sx={{ color: "#7F8A9E", fontSize: 12 }}>{isCab ? "Base fare" : "Starting fare"}</Typography>
+          <Typography sx={{ color: "#7F8A9E", fontSize: 12 }}>{isCab ? "Listed base fare" : "Listed starting fare"}</Typography>
           <Typography sx={{ mt: 0.2, fontSize: 22, fontWeight: 900 }}>₹{formatPrice(price)}</Typography>
           <Typography sx={{ mt: 0.2, color: isAvailable ? "#4BE0A5" : "#FF9A9A", fontSize: 12 }}>{seatsText}</Typography>
         </Box>
