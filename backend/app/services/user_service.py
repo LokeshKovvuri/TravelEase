@@ -10,6 +10,14 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.user import UserCreate
 
 
+class InvalidCredentialsError(Exception):
+    """Raised only when the supplied credentials do not match."""
+
+
+class DuplicateEmailError(Exception):
+    """Raised when the email is already registered."""
+
+
 class UserService:
 
     @staticmethod
@@ -18,7 +26,7 @@ class UserService:
         existing = UserRepository.get_by_email(db, user.email)
 
         if existing:
-            raise Exception("Email already exists")
+            raise DuplicateEmailError("Email already exists")
 
         new_user = User(
             first_name=user.first_name,
@@ -35,10 +43,10 @@ class UserService:
         user = UserRepository.get_by_email(db, email)
 
         if not user:
-            raise Exception("Invalid email or password")
+            raise InvalidCredentialsError("Invalid email or password")
 
         if not verify_password(password, user.password):
-            raise Exception("Invalid email or password")
+            raise InvalidCredentialsError("Invalid email or password")
 
         token = create_access_token(
             {"sub": user.email,

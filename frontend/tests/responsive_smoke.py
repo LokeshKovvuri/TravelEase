@@ -6,7 +6,9 @@ output=Path(os.environ.get('TEA_PREVIEW_SCREENSHOTS', '.'));output.mkdir(parents
 routes=['/explore','/hotels','/flights','/trains','/buses','/cabs','/offers','/ai-planner','/wishlist','/profile','/reviews','/my-bookings']
 def mock(route):
     url=route.request.url
-    if '/api/v1/' in url:
+    if url.endswith("/health"):
+        route.fulfill(status=200,json={"status":"healthy"},headers={"Access-Control-Allow-Origin":"*"})
+    elif '/api/v1/' in url:
         path=url.split('/api/v1/')[-1].split('?')[0]
         if path=='auth/login': data={'access_token':'local-ui-test-token','token_type':'bearer'}
         elif path=='auth/register': data={'id':1}

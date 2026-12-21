@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 
 import api from "../../services/api";
+import { checkAuthReadiness } from "../../services/authservice";
 import AuthShell from "../../components/layout/AuthShell";
 import { ArrowForwardRounded, Visibility, VisibilityOff } from "@mui/icons-material";
 
@@ -65,6 +66,7 @@ function Register() {
     try {
       setLoading(true);
 
+      await checkAuthReadiness();
       await api.post("/auth/register", {
         first_name: form.first_name.trim(),
         last_name: form.last_name.trim(),
@@ -81,8 +83,7 @@ function Register() {
       }, 1200);
     } catch (error) {
       const message =
-        (typeof error.response?.data?.detail === "string" ? error.response.data.detail : null) ||
-        "Registration failed. Please try again.";
+        error.response?.status === 409 ? "An account with this email already exists. Please sign in." : error.response?.status === 422 ? "Check the account details and password requirements." : "The account service may be waking up or temporarily unavailable. Please try again shortly.";
 
       setError(message);
     } finally {

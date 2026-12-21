@@ -1,4 +1,34 @@
 import api from "./api";
+import { API_BASE_URL } from "../utils/constant";
+
+export async function checkAuthReadiness() {
+  const url = new URL("/health", API_BASE_URL).toString();
+  // Retry only harmless health checks within a fixed deadline. Never retry passwords automatically.
+  const delays = [3000, 7000, 12000];
+  const deadline = Date.now() + 90000;
+  for (let attempt = 0; attempt <= delays.length; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(1, Math.min(30000, deadline - Date.now())));
+    try {
+      const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!response.ok) {
+        const error = new Error("Account service unavailable");
+        error.response = { status: response.status };
+        throw error;
+      }
+      if ((await response.json()).status !== "healthy") throw new Error("Account service unavailable");
+      return;
+    } catch (error) {
+      if (attempt === delays.length || Date.now() + delays[attempt] >= deadline || (error.response && ![502, 503, 504].includes(error.response.status))) {
+        throw new Error("Account service unavailable");
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+  }
+}
+
 
 
 // ============================================================
@@ -23,6 +53,8 @@ export const login = async (
     password
   );
 
+
+  await checkAuthReadiness();
 
   const response =
     await api.post(

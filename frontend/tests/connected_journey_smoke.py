@@ -6,7 +6,9 @@ rows=[dict(id=1,operator_name="Fixture Travels",bus_number="TEA-001",bus_type="S
       dict(id=2,operator_name="Fixture Express",bus_number="TEA-002",bus_type="Seater",origin="Bengaluru",destination="Chennai",departure_time="2027-01-03T07:00:00",arrival_time="2027-01-03T13:00:00",price=750,available_seats=10,total_seats=35,status="active")]
 def mock(route):
     url=route.request.url
-    if '/api/v1/' in url:
+    if url.endswith("/health"):
+        route.fulfill(status=200,json={"status":"healthy"},headers={"Access-Control-Allow-Origin":"*"})
+    elif '/api/v1/' in url:
         path=url.split('/api/v1/')[-1].split('?')[0]
         data={'access_token':'local-ui-test-token','token_type':'bearer'} if path=='auth/login' else {'first_name':'Sample','last_name':'Traveler','email':'sample@example.com','role':'Traveler'} if path=='profile/' else rows if path.startswith('buses') else []
         route.fulfill(status=200,json=data,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'})

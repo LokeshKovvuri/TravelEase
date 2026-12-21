@@ -4,7 +4,9 @@ import os
 base='http://127.0.0.1:4185'
 def mock(route):
     url=route.request.url
-    if '/api/v1/' in url:
+    if url.endswith("/health"):
+        route.fulfill(status=200,json={"status":"healthy"},headers={"Access-Control-Allow-Origin":"*"})
+    elif '/api/v1/' in url:
         path=url.split('/api/v1/')[-1].split('?')[0]
         data={'access_token':'local-ui-test-token','token_type':'bearer'} if path=='auth/login' else {'first_name':'Sample','last_name':'Traveler','email':'sample@example.com','role':'Traveler'} if path=='profile/' else []
         route.fulfill(status=200,json=data,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'})

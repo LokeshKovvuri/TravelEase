@@ -29,7 +29,7 @@ api.interceptors.request.use(
       );
 
 
-    if (token) {
+    if (token && !["/auth/login", "/auth/register"].includes(config.url)) {
 
       config.headers =
         config.headers || {};
