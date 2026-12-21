@@ -40,6 +40,8 @@ class Settings:
         self.stripe_webhook_secret = os.getenv("STRIPE_WEBHOOK_SECRET")
         self.openai_api_key = os.getenv("OPENAI_API_KEY")
         self.openai_model = os.getenv("OPENAI_MODEL", "gpt-5-mini")
+        self.groq_api_key = os.getenv("GROQ_API_KEY")
+        self.groq_model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
         if self.payment_hold_minutes < 1:
             raise ValueError("PAYMENT_HOLD_MINUTES must be at least 1")

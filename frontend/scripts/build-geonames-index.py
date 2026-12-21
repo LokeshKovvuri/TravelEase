@@ -30,3 +30,6 @@ rows.sort(key=lambda x:(-x[7],x[0]))
 out=Path(__file__).resolve().parents[1]/"src/data/geonamesIndia.json"
 out.write_text(json.dumps(rows,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
 print(len(rows),"records",out.stat().st_size,"bytes",Counter(row[4] for row in rows))
+
+cities=[[r[0],r[1],r[2],r[3],r[5],r[7]] for r in rows if r[4]=="City"]
+out.with_name("geonamesCities.json").write_text(json.dumps(cities,ensure_ascii=False,separators=(",",":")),encoding="utf-8")

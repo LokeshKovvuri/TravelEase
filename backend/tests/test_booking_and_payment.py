@@ -2,6 +2,10 @@
 
 from datetime import date, datetime, timedelta, UTC
 import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+import io
+import json
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -43,11 +47,13 @@ class BookingAndPaymentServiceTests(unittest.TestCase):
         self.original_debug = settings.debug
         self.original_hold_minutes = settings.payment_hold_minutes
         self.original_openai_api_key = settings.openai_api_key
+        self.original_groq_api_key = settings.groq_api_key
         settings.payment_provider = "mock"
         settings.allow_mock_payments = True
         settings.debug = True
         settings.payment_hold_minutes = 15
         settings.openai_api_key = None
+        settings.groq_api_key = None
 
         self.user = User(
             first_name="Test",
@@ -90,6 +96,7 @@ class BookingAndPaymentServiceTests(unittest.TestCase):
         settings.debug = self.original_debug
         settings.payment_hold_minutes = self.original_hold_minutes
         settings.openai_api_key = self.original_openai_api_key
+        settings.groq_api_key = self.original_groq_api_key
 
     def hotel_booking_data(self):
         check_in = date.today() + timedelta(days=2)
@@ -194,6 +201,39 @@ class BookingAndPaymentServiceTests(unittest.TestCase):
         self.assertEqual(plan.provider, "local")
         self.assertEqual([hotel.id for hotel in plan.recommendations], [self.room.hotel_id])
         self.assertIn("Goa", plan.advice)
+
+    def test_groq_planner_validates_day_schema_and_catalogue(self):
+        settings.groq_api_key = "test-only"
+        contents = {"advice": "Check opening hours first.", "days": [{"day": i, "summary": "Explore Goa", "places": ["Panaji"]} for i in (1, 2, 3)]}
+        payload = {"choices": [{"message": {"content": json.dumps(contents)}}]}
+        with patch("app.services.travel_planner_service._reserve_groq_request", return_value=True), patch("app.services.travel_planner_service.urlopen", return_value=io.BytesIO(json.dumps(payload).encode())) as send:
+            plan = TravelPlannerService.create_plan(self.db, TripPlanRequest(destination="Goa", nights=2))
+            self.assertEqual(plan.provider, "groq")
+            self.assertEqual([day.day for day in plan.days], [1, 2, 3])
+            self.assertEqual(plan.days[0].places, ["Panaji"])
+            self.assertEqual([hotel.name for hotel in plan.recommendations], ["Test Hotel"])
+            req = send.call_args.args[0]
+            self.assertEqual(req.full_url, "https://api.groq.com/openai/v1/chat/completions")
+            self.assertEqual(req.get_header("Authorization"), "Bearer test-only")
+            self.assertTrue(json.loads(req.data)["response_format"]["json_schema"]["strict"])
+
+    def test_groq_planner_rate_limit_and_provider_failures_use_local(self):
+        settings.groq_api_key = "test-only"
+        request = TripPlanRequest(destination="Goa", nights=1)
+        with patch("app.services.travel_planner_service._reserve_groq_request", return_value=False), patch("app.services.travel_planner_service.urlopen") as send:
+            plan = TravelPlannerService.create_plan(self.db, request)
+            self.assertEqual(plan.provider, "local")
+            self.assertIn("limit", plan.notice)
+            send.assert_not_called()
+        with patch("app.services.travel_planner_service._reserve_groq_request", return_value=True), patch("app.services.travel_planner_service.urlopen", side_effect=HTTPError("https://api.groq.com", 429, "Rate limited", None, None)):
+            plan = TravelPlannerService.create_plan(self.db, request)
+            self.assertEqual(plan.provider, "local")
+            self.assertIn("unavailable", plan.notice)
+        invalid = {"choices": [{"message": {"content": '{"advice":"test","days":[]}'}}]}
+        with patch("app.services.travel_planner_service._reserve_groq_request", return_value=True), patch("app.services.travel_planner_service.urlopen", return_value=io.BytesIO(json.dumps(invalid).encode())):
+            plan = TravelPlannerService.create_plan(self.db, request)
+            self.assertEqual(plan.provider, "local")
+            self.assertEqual(plan.days, [])
 
     def test_mock_checkout_confirms_the_owned_pending_booking(self):
         booking = BookingService.create(

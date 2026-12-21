@@ -18,9 +18,9 @@ const landStyle = { color:"#91AFA9", weight:1, fillColor:"#C9DDD1", fillOpacity:
 export default function VectorBasemap({ attempt, onStatus }) {
   const map = useMap();
   useEffect(() => {
-    let active = true, layer, gl, timer, pendingRemoval, canvas;
+    let active = true, loaded = false, layer, gl, timer, grace, pendingRemoval, canvas;
     function removeLayer() {
-      if (gl) { gl.off("load", ready); gl.off("error", fail); }
+      if (gl) { gl.off("load", ready); gl.off("error", resourceError); }
       if (canvas) canvas.removeEventListener("webglcontextlost", fail);
       if (layer && map.hasLayer(layer)) {
         try { map.removeLayer(layer); } catch { /* a failed constructor may have only partially mounted */ }
@@ -30,13 +30,22 @@ export default function VectorBasemap({ attempt, onStatus }) {
       if (!active) return;
       active = false;
       clearTimeout(timer);
+      clearTimeout(grace);
       onStatus("fallback");
       // Do not destroy the renderer inside a MapLibre event callback.
       pendingRemoval = setTimeout(removeLayer, 0);
     }
+    function resourceError() {
+      if (!active) return;
+      if (loaded) { onStatus("partial"); return; }
+      // A style/tile error can be transient during startup; allow a short recovery.
+      if (!grace) grace=setTimeout(()=>{if(!loaded)fail();},3500);
+    }
     function ready() {
       if (!active) return;
+      loaded=true;
       clearTimeout(timer);
+      clearTimeout(grace);
       onStatus("ready");
     }
     onStatus("loading");
@@ -47,13 +56,14 @@ export default function VectorBasemap({ attempt, onStatus }) {
       canvas=gl.getCanvas();
       canvas.addEventListener("webglcontextlost", fail);
       gl.on("load", ready);
-      gl.on("error", fail);
+      gl.on("error", resourceError);
       if (gl.loaded()) ready();
       else timer=setTimeout(fail, 18000);
     } catch { fail(); }
     return () => {
       active=false;
       clearTimeout(timer);
+      clearTimeout(grace);
       clearTimeout(pendingRemoval);
       removeLayer();
     };
