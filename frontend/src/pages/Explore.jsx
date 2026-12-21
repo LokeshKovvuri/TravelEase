@@ -213,7 +213,7 @@ function Explore() {
 
           <Box sx={{ order:{xs:1,lg:0}, minWidth: 0 }}>
             <MapPlaceSearch onSelect={place=>{setQuery("");setCategory("All");setSelectedDestination(place);}} onRecenter={fitItinerary} selected={selectedDestination}/>
-            <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
+            <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", isolation: "isolate", borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
               <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
                 <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" eventHandlers={tileEvents} />
                 <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} />
