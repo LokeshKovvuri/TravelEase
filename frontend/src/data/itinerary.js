@@ -7,7 +7,7 @@ export function straightLineKm(a, b) {
 }
 export function addStop(stops, destination) {
   if (!destination || !Number.isFinite(destination.lat) || !Number.isFinite(destination.lng) ||
-      stops.some(stop => stop.name === destination.name) || stops.length >= 12) return stops;
+      stops.some(stop => (stop.id || stop.name) === (destination.id || destination.name)) || stops.length >= 12) return stops;
   return [...stops, destination];
 }
 export function moveStop(stops, index, delta) {
