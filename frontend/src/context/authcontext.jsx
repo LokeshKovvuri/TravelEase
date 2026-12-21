@@ -6,7 +6,7 @@ import {
   login as loginService,
   logout as logoutService,
   getToken,
-} from "../services/authService";
+} from "../services/authservice";
 import AuthContext from "./auth-context";
 
 

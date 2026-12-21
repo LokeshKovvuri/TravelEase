@@ -23,6 +23,7 @@ import {
 } from "@mui/icons-material";
 
 import api from "../../services/api";
+import ExternalBookingCards from "../../components/travel/ExternalBookingCards";
 
 
 const transport = {
@@ -31,7 +32,7 @@ const transport = {
     singular: "train",
     eyebrow: "TEA · RAIL",
     title: "Plan your rail journey",
-    description: "Compare scheduled services, times, fares and live seat availability.",
+    description: "Explore TEA’s listed rail services or check live availability on external providers.",
     endpoint: "/trains/",
     searchEndpoint: "/trains/search",
     icon: Train,
@@ -42,7 +43,7 @@ const transport = {
     singular: "bus",
     eyebrow: "TEA · ROAD",
     title: "Find a comfortable bus",
-    description: "Explore scheduled bus services and compare availability before you travel.",
+    description: "Explore TEA’s listed bus services or check current availability on external providers.",
     endpoint: "/buses/",
     searchEndpoint: "/buses/search",
     icon: DirectionsBus,
@@ -53,7 +54,7 @@ const transport = {
     singular: "cab",
     eyebrow: "TEA · LOCAL",
     title: "Compare city cab options",
-    description: "Check available providers, vehicle types and transparent starting fares.",
+    description: "Browse TEA’s listed vehicles or check current ride options with external providers.",
     endpoint: "/cabs/",
     searchEndpoint: "/cabs/search",
     icon: LocalTaxi,
@@ -218,6 +219,8 @@ function TransportSearch({ type }) {
         </Box>
 
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+
+        <ExternalBookingCards type={type} />
 
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 1.5 }}>
           <Box>

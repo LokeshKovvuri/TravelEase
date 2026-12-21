@@ -1,10 +1,10 @@
 import { Box } from "@mui/material";
 
-import Hero from "../components/home/Hero";
+import Hero from "../components/home/hero";
 import SearchSection from "../components/home/SearchSection";
 import PopularDestinations from "../components/home/PopularDestinations";
 import FeaturedHotels from "../components/home/FeaturedHotels";
-import SpecialOffers from "../components/home/SpecialOffers";
+import SpecialOffers from "../components/home/Specialoffers";
 import WhyTravelEase from "../components/home/WhyTravelEase";
 import Newsletter from "../components/home/Newsletter";
 

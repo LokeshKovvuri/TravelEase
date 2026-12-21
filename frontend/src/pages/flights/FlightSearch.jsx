@@ -20,6 +20,7 @@ import {
 } from "@mui/icons-material";
 
 import api from "../../services/api";
+import ExternalBookingCards from "../../components/travel/ExternalBookingCards";
 
 
 function FlightSearch() {
@@ -592,7 +593,7 @@ function FlightSearch() {
           </Button>
 
         </Box>
-
+        <ExternalBookingCards type="flight" sx={{ maxWidth: "1080px", mx: "auto" }} />
 
         {/* =====================================================
             POPULAR DESTINATIONS

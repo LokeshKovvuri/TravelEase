@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import useAuth from "../context/useAuth";
-import { getToken } from "../services/authService";
+import { getToken } from "../services/authservice";
 
 function ProtectedRoute({ children }) {
   const { authenticated } = useAuth();

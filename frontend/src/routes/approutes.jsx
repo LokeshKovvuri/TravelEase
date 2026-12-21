@@ -10,8 +10,8 @@ import { lazy, Suspense } from "react";
 // PUBLIC PAGES
 // ==============================
 
-const Login = lazy(() => import("../pages/auth/Login"));
-const Register = lazy(() => import("../pages/auth/Register"));
+const Login = lazy(() => import("../pages/auth/login"));
+const Register = lazy(() => import("../pages/auth/register"));
 
 
 // ==============================
@@ -25,7 +25,7 @@ import TEALayout from "../components/layout/TEALayout";
 // MAIN PAGES
 // ==============================
 
-const Dashboard = lazy(() => import("../pages/dashboard/Dashboard"));
+const Dashboard = lazy(() => import("../pages/dashboard/dashboard"));
 const Explore = lazy(() => import("../pages/Explore"));
 const Hotels = lazy(() => import("../pages/Hotels"));
 const HotelDetails = lazy(() => import("../pages/HotelDetails"));
@@ -75,7 +75,7 @@ const AIPlanner = lazy(() => import("../pages/AIPlanner"));
 // AUTH
 // ==============================
 
-import ProtectedRoute from "./ProtectedRoute";
+import ProtectedRoute from "./protectedroute";
 
 
 function AppRoutes() {

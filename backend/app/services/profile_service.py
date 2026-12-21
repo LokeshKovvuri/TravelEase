@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.repositories.profile_repository import ProfileRepository
-from app.schemas.profile import ProfileUpdate 
+from app.schemas.profile import ProfileUpdate
 from fastapi import HTTPException
 
 from app.core.security import (
@@ -24,7 +24,7 @@ class ProfileService:
             current_user.id,
         )
 
-    
+
     @staticmethod
     def update_profile(
         db: Session,
