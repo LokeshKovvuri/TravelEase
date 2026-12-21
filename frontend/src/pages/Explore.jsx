@@ -48,7 +48,7 @@ function MapViewport({ destination, stops, fitVersion, mapStatus }) {
 
   useEffect(() => {
     if (destination) {
-      map.flyTo([destination.lat, destination.lng], destination.id ? (mapStatus === "ready" ? 13 : 8) : 9, { duration: 0.7 });
+      map.flyTo([destination.lat, destination.lng], mapStatus === "ready" ? (destination.id ? 13 : 9) : 6, { duration: 0.7 });
     } else if (stops.length > 0) {
       map.fitBounds(stops.map(stop => [stop.lat, stop.lng]), { padding: [30, 30], maxZoom: 9, animate: false });
     } else {
