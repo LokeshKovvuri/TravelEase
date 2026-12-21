@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -65,6 +66,8 @@ function Explore() {
   const [selectedDestination, setSelectedDestination] = useState(null);
   const [stops, setStops] = useState([]);
   const [fitVersion, setFitVersion] = useState(0);
+  const [mapTilesUnavailable, setMapTilesUnavailable] = useState(false);
+  const tileEvents = useMemo(() => ({loading: () => setMapTilesUnavailable(false), tileerror: () => setMapTilesUnavailable(true)}), []);
 
   const filteredDestinations = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -212,7 +215,7 @@ function Explore() {
             <MapPlaceSearch onSelect={place=>{setQuery("");setCategory("All");setSelectedDestination(place);}} onRecenter={fitItinerary} selected={selectedDestination}/>
             <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
               <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
-                <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" eventHandlers={tileEvents} />
                 <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} />
                 {stops.length > 1 && <Polyline positions={stops.map(stop => [stop.lat, stop.lng])} pathOptions={{ color: "#8b7fff", weight: 4, dashArray: "9 8", opacity: .9 }} />}
                 {mapDestinations.map((destination) => {
@@ -239,6 +242,8 @@ function Explore() {
               </MapContainer>
             </Box>
 
+            {mapTilesUnavailable && <Alert severity="warning" role="status" sx={{mt:1.5}}>Map background unavailable. Place search, pins and your itinerary still work. Try moving or zooming the map later.</Alert>}
+            <Typography sx={{fontSize:11.5,color:"#AAB8CC",mt:1}}>Basemap: <Link href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenStreetMap contributors</Link> · <Link href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Report a basemap issue</Link></Typography>
             {selectedDestination ? (
               <Box sx={{ mt: 2, p: { xs: 2, md: 2.5 }, borderRadius: 3, border: "1px solid #303A51", background: "linear-gradient(120deg, rgba(91,75,255,.2), rgba(12,18,29,.95))", display: "flex", gap: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" } }}>
                 <Box>

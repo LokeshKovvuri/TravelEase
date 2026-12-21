@@ -10,7 +10,6 @@ def mock(route):
         data={"access_token":"local-test-only","token_type":"bearer"} if path=="auth/login" else {"first_name":"Sample","last_name":"Traveler","email":"sample@example.com","role":"Traveler"} if path=="profile/" else []
         route.fulfill(status=200,json=data,headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"*"})
     elif base in url:route.continue_()
-    elif ".tile.openstreetmap.org/" in url and os.environ.get("TEA_REAL_TILES")=="1":route.continue_()
     else:route.abort()
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ["TEA_CHROMIUM_PATH"],headless=True,args=["--no-sandbox"])
@@ -30,6 +29,8 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         expect(panel.get_by_role("status")).to_contain_text("Selected pin:")
         expect(page.get_by_role("button",name="Add to itinerary")).to_be_visible()
+        expect(page.get_by_text("Map background unavailable.",exact=False)).to_be_visible()
+        expect(page.get_by_role("link",name="Report a basemap issue")).to_have_attribute("href","https://www.openstreetmap.org/fixthemap")
         page.wait_for_timeout(1000)
         assert page.locator(".leaflet-overlay-pane path").count()>0
         if width in (390,1440):
