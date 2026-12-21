@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test:providers": "node --test tests/bookingProviders.test.js",
+    "test:providers": "node --test tests/*.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
