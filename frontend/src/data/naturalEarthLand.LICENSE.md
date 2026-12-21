@@ -1,0 +1,2 @@
+# Local overview map fallback
+Natural Earth 1:110m land polygons, public domain. Source: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson ; terms https://www.naturalearthdata.com/about/terms-of-use/. Retrieved 21 Dec 2026 UTC. Properties removed and JSON compacted; coordinates unchanged. Coarse geographic land/water depiction, not streets, addresses, political borders or live data.

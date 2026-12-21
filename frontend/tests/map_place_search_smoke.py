@@ -34,8 +34,10 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         expect(panel.get_by_role("status")).to_contain_text("Selected pin:")
         expect(page.get_by_role("button",name="Add to itinerary")).to_be_visible()
-        expect(page.get_by_text("Map background unavailable.",exact=False)).to_be_visible()
+        expect(page.get_by_text("Street map unavailable.",exact=False)).to_be_visible(timeout=25000)
         expect(page.get_by_role("link",name="Open selected pin in OpenStreetMap",exact=False)).to_be_visible()
+        expect(page.get_by_role("button",name="Retry street map")).to_be_visible()
+        assert page.locator(".leaflet-tea-overview-land-pane path").count()>0
         expect(page.get_by_role("link",name="Report a basemap issue")).to_have_attribute("href","https://www.openstreetmap.org/fixthemap")
         page.wait_for_timeout(1000)
         assert page.locator(".leaflet-overlay-pane path").count()>0
