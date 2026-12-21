@@ -1,153 +1,50 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  TextField,
-  Typography,
-} from "@mui/material";
-
+import { Alert, Box, Button, CircularProgress, TextField, IconButton, InputAdornment } from "@mui/material";
+import { ArrowForwardRounded, Visibility, VisibilityOff } from "@mui/icons-material";
 import useAuth from "../../context/useAuth";
+import AuthShell from "../../components/layout/AuthShell";
 
 function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = async () => {
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    if (loading) return;
     setError("");
-
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setError("Please enter email and password.");
       return;
     }
-
     try {
       setLoading(true);
-
-      await login(email, password);
-
-      // Redirect to the new TravelEase home page
+      await login(email.trim(), password);
       navigate("/home");
-
     } catch (err) {
-      console.error(err);
-      setError("Invalid email or password.");
+      setError(err.response?.status === 401 ? "Invalid email or password." : "Unable to sign in right now. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Container maxWidth="sm">
-      <Box
-        sx={{
-          minHeight: "100vh",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          bgcolor: "#f5f5f5",
-        }}
-      >
-        <Card
-          elevation={6}
-          sx={{
-            width: "100%",
-            maxWidth: 450,
-            borderRadius: 3,
-          }}
-        >
-          <CardContent sx={{ p: 4 }}>
-
-            <Typography
-              variant="h4"
-              align="center"
-              fontWeight="bold"
-              gutterBottom
-            >
-              ✈️ TravelEase
-            </Typography>
-
-            <Typography
-              align="center"
-              color="text.secondary"
-              sx={{ mb: 3 }}
-            >
-              Login to continue
-            </Typography>
-
-            {error && (
-              <Alert
-                severity="error"
-                sx={{ mb: 2 }}
-              >
-                {error}
-              </Alert>
-            )}
-
-            <TextField
-              fullWidth
-              label="Email"
-              margin="normal"
-              value={email}
-              onChange={(e) =>
-                setEmail(e.target.value)
-              }
-            />
-
-            <TextField
-              fullWidth
-              label="Password"
-              type="password"
-              margin="normal"
-              value={password}
-              onChange={(e) =>
-                setPassword(e.target.value)
-              }
-            />
-
-            <Button
-              fullWidth
-              variant="contained"
-              sx={{ mt: 3 }}
-              disabled={loading}
-              onClick={handleLogin}
-            >
-              {loading ? (
-                <CircularProgress
-                  size={24}
-                  color="inherit"
-                />
-              ) : (
-                "Login"
-              )}
-            </Button>
-
-            <Typography
-              align="center"
-              sx={{ mt: 3 }}
-            >
-              Don't have an account?{" "}
-              <Link to="/register">
-                Register
-              </Link>
-            </Typography>
-
-          </CardContent>
-        </Card>
+    <AuthShell title="Welcome back." subtitle="Sign in to discover your next journey." footer={<>New to TravelEase? <Link to="/register">Create an account</Link></>}>
+      <Box component="form" onSubmit={handleLogin} className="tea-auth-fields">
+        {error && <Alert severity="error" role="alert">{error}</Alert>}
+        <TextField required fullWidth type="email" autoComplete="email" label="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <TextField required fullWidth label="Password" autoComplete="current-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)}
+          slotProps={{ input: { endAdornment: <InputAdornment position="end"><IconButton aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((v) => !v)} edge="end">{showPassword ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment> } }} />
+        <Button fullWidth type="submit" variant="contained" className="tea-auth-submit" disabled={loading} endIcon={loading ? null : <ArrowForwardRounded />}>
+          {loading ? <CircularProgress size={22} color="inherit" /> : "Sign in"}
+        </Button>
       </Box>
-    </Container>
+    </AuthShell>
   );
 }
 

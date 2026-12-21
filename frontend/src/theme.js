@@ -5,7 +5,7 @@ const theme = createTheme({
     mode: "dark",
 
     primary: {
-      main: "#6C63FF",
+      main: "#8675ff",
     },
 
     secondary: {
@@ -13,13 +13,13 @@ const theme = createTheme({
     },
 
     background: {
-      default: "#0B0F17",
-      paper: "#161B22",
+      default: "#090f1e",
+      paper: "#111b2e",
     },
 
     text: {
       primary: "#FFFFFF",
-      secondary: "#B8C0CC",
+      secondary: "#a5b0c4",
     },
 
     success: {
@@ -43,6 +43,9 @@ const theme = createTheme({
     },
 
     h3: {
+      fontSize: "clamp(1.85rem, 3.2vw, 3rem)",
+      lineHeight: 1.18,
+      letterSpacing: "-.035em",
       fontWeight: 700,
     },
 
@@ -61,7 +64,7 @@ const theme = createTheme({
   },
 
   shape: {
-    borderRadius: 14,
+    borderRadius: 8,
   },
 });
 

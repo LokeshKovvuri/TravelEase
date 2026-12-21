@@ -27,8 +27,6 @@ function FlightSearch() {
 
   const navigate = useNavigate();
 
-  const [tripType, setTripType] = useState("oneway");
-
   const [origin, setOrigin] = useState("");
 
   const [destination, setDestination] = useState("");
@@ -223,7 +221,7 @@ function FlightSearch() {
 
           <Typography
             sx={{
-              color: "#8F9AAF",
+              color: "#a5b0c4",
               mt: 1.5,
               fontSize: "1rem",
             }}
@@ -265,71 +263,10 @@ function FlightSearch() {
               TRIP TYPE
           ================================================= */}
 
-          <Box
-            sx={{
-              display: "flex",
-              width: "fit-content",
-              borderRadius: 2.5,
-              overflow: "hidden",
-              border:
-                "1px solid rgba(255,255,255,0.10)",
-              mb: 4,
-            }}
-          >
-
-            {[
-              ["oneway", "One Way"],
-              ["roundtrip", "Round Trip"],
-              ["multicity", "Multi City"],
-            ].map(([value, label]) => (
-
-              <Button
-                key={value}
-                onClick={() => setTripType(value)}
-                sx={{
-                  minWidth: {
-                    xs: 90,
-                    sm: 120,
-                  },
-
-                  px: 2,
-
-                  py: 1.2,
-
-                  borderRadius: 0,
-
-                  textTransform: "none",
-
-                  color:
-                    tripType === value
-                      ? "#FFFFFF"
-                      : "#8993A8",
-
-                  background:
-                    tripType === value
-                      ? "linear-gradient(135deg,#6655FF,#358CFF)"
-                      : "transparent",
-
-                  fontWeight:
-                    tripType === value
-                      ? 700
-                      : 500,
-
-                  "&:hover": {
-                    background:
-                      tripType === value
-                        ? "linear-gradient(135deg,#6655FF,#358CFF)"
-                        : "rgba(255,255,255,0.05)",
-                  },
-                }}
-              >
-                {label}
-              </Button>
-
-            ))}
-
+          <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", flexWrap: "wrap", mb: 3 }}>
+            <Box sx={{ color: "#e3dcff", background: "#302b5a", border: "1px solid #685da7", borderRadius: 2, px: 1.5, py: 0.75, fontSize: ".85rem", fontWeight: 700 }}>One-way</Box>
+            <Typography sx={{ color: "#a5b0c4", fontSize: ".78rem" }}>For round-trip or multi-city travel, use the external booking options below.</Typography>
           </Box>
-
 
           {/* =================================================
               LOCATION ROW
@@ -378,10 +315,11 @@ function FlightSearch() {
 
             <IconButton
               onClick={swapLocations}
+              aria-label="Swap departure and destination"
               sx={{
-                width: 52,
-                height: 52,
-                justifySelf: "center",
+                width: { xs: 44, md: 52 },
+                height: { xs: 44, md: 52 },
+                justifySelf: { xs: "end", md: "center" },
 
                 border:
                   "1px solid rgba(255,255,255,0.12)",
@@ -495,7 +433,7 @@ function FlightSearch() {
                   Number(e.target.value) || 1
                 );
 
-                setPassengers(value);
+                setPassengers(Math.min(9, value));
               }}
               InputLabelProps={{
                 shrink: true,

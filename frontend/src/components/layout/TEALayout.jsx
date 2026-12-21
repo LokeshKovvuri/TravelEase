@@ -1,63 +1,20 @@
-import {
-  Box,
-} from "@mui/material";
-
 import { useState } from "react";
-
-import Sidebar from "./Sidebar";
+import Sidebar, { MobileNavigation } from "./Sidebar";
 import TopHeader from "./TopHeader";
 
 function TEALayout({ children }) {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
-
+  const openNavigation = () => setMobileNavigationOpen(true);
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        background: "#060A13",
-        color: "#FFFFFF",
-      }}
-    >
-
-      {/* SIDEBAR */}
-
-      <Sidebar
-        mobileOpen={mobileNavigationOpen}
-        onMobileClose={() => setMobileNavigationOpen(false)}
-      />
-
-      {/* MAIN AREA */}
-
-      <Box
-        sx={{
-          marginLeft: {
-            xs: 0,
-            md: "194px",
-          },
-
-          minHeight: "100vh",
-
-          background:
-            "radial-gradient(circle at 70% 10%, rgba(82,64,255,0.06), transparent 30%), #060A13",
-        }}
-      >
-
-        <TopHeader
-          onMenuOpen={() => setMobileNavigationOpen(true)}
-        />
-
-        <Box
-          sx={{
-            width: "100%",
-          }}
-        >
-          {children}
-        </Box>
-
-      </Box>
-
-    </Box>
+    <div className="tea-app-shell">
+      <a className="tea-skip-link" href="#tea-main">Skip to content</a>
+      <Sidebar mobileOpen={mobileNavigationOpen} onMobileClose={() => setMobileNavigationOpen(false)} />
+      <div className="tea-app-main">
+        <TopHeader onMenuOpen={openNavigation} />
+        <main id="tea-main" className="tea-page-content" tabIndex={-1}>{children}</main>
+      </div>
+      <MobileNavigation onMore={openNavigation} />
+    </div>
   );
 }
-
 export default TEALayout;

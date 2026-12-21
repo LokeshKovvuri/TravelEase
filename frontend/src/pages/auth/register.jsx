@@ -5,13 +5,15 @@ import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
+  CircularProgress,
+  IconButton,
+  InputAdornment,
   TextField,
-  Typography,
 } from "@mui/material";
 
 import api from "../../services/api";
+import AuthShell from "../../components/layout/AuthShell";
+import { ArrowForwardRounded, Visibility, VisibilityOff } from "@mui/icons-material";
 
 function Register() {
   const navigate = useNavigate();
@@ -25,6 +27,7 @@ function Register() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -39,6 +42,7 @@ function Register() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (loading || success) return;
 
     setError("");
     setSuccess("");
@@ -61,14 +65,12 @@ function Register() {
     try {
       setLoading(true);
 
-      const response = await api.post("/auth/register", {
+      await api.post("/auth/register", {
         first_name: form.first_name.trim(),
         last_name: form.last_name.trim(),
         email: form.email.trim(),
         password: form.password,
       });
-
-      console.log("REGISTRATION SUCCESS:", response.data);
 
       setSuccess(
         "Registration successful. Redirecting to login..."
@@ -78,10 +80,8 @@ function Register() {
         navigate("/");
       }, 1200);
     } catch (error) {
-      console.error("REGISTRATION ERROR:", error);
-
       const message =
-        error.response?.data?.detail ||
+        (typeof error.response?.data?.detail === "string" ? error.response.data.detail : null) ||
         "Registration failed. Please try again.";
 
       setError(message);
@@ -91,173 +91,23 @@ function Register() {
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        background: "#0B0F17",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        px: 2,
-        py: 5,
-      }}
-    >
-      <Card
-        sx={{
-          width: "100%",
-          maxWidth: 480,
-          background: "#161B22",
-          border: "1px solid #2A3441",
-          borderRadius: 4,
-          boxShadow: "0 20px 60px rgba(0,0,0,0.4)",
-        }}
-      >
-        <CardContent sx={{ p: 4 }}>
-          <Typography
-            variant="h4"
-            fontWeight={800}
-            textAlign="center"
-            sx={{
-              color: "#FFFFFF",
-              mb: 1,
-            }}
-          >
-            ✈️ TravelEase
-          </Typography>
-
-          <Typography
-            textAlign="center"
-            sx={{
-              color: "#8F98A8",
-              mb: 4,
-            }}
-          >
-            Create your account
-          </Typography>
-
-          {error && (
-            <Alert
-              severity="error"
-              sx={{ mb: 2 }}
-            >
-              {error}
-            </Alert>
-          )}
-
-          {success && (
-            <Alert
-              severity="success"
-              sx={{ mb: 2 }}
-            >
-              {success}
-            </Alert>
-          )}
-
-          <Box
-            component="form"
-            onSubmit={handleSubmit}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                gap: 2,
-                mb: 2,
-              }}
-            >
-              <TextField
-                fullWidth
-                label="First Name"
-                name="first_name"
-                value={form.first_name}
-                onChange={handleChange}
-                required
-              />
-
-              <TextField
-                fullWidth
-                label="Last Name"
-                name="last_name"
-                value={form.last_name}
-                onChange={handleChange}
-                required
-              />
-            </Box>
-
-            <TextField
-              fullWidth
-              label="Email"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-              sx={{ mb: 2 }}
-            />
-
-            <TextField
-              fullWidth
-              label="Password"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              required
-              sx={{ mb: 2 }}
-            />
-
-            <TextField
-              fullWidth
-              label="Confirm Password"
-              name="confirm_password"
-              type="password"
-              value={form.confirm_password}
-              onChange={handleChange}
-              required
-              sx={{ mb: 3 }}
-            />
-
-            <Button
-              fullWidth
-              type="submit"
-              variant="contained"
-              disabled={loading}
-              sx={{
-                height: 48,
-                borderRadius: 2,
-                fontWeight: 700,
-                textTransform: "none",
-                background:
-                  "linear-gradient(135deg, #6C63FF, #8B5CF6)",
-              }}
-            >
-              {loading
-                ? "Creating Account..."
-                : "Create Account"}
-            </Button>
-          </Box>
-
-          <Typography
-            textAlign="center"
-            sx={{
-              color: "#8F98A8",
-              mt: 3,
-            }}
-          >
-            Already have an account?{" "}
-            <Link
-              to="/"
-              style={{
-                color: "#8B5CF6",
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
-              Login
-            </Link>
-          </Typography>
-        </CardContent>
-      </Card>
-    </Box>
+    <AuthShell title="Start your adventure." subtitle="Create your TEA account to explore, plan and save your journeys." footer={<>Already have an account? <Link to="/">Sign in</Link></>}>
+      <Box component="form" onSubmit={handleSubmit} className="tea-auth-fields">
+        {error && <Alert severity="error">{error}</Alert>}
+        {success && <Alert severity="success">{success}</Alert>}
+        <div className="tea-auth-name-fields">
+          <TextField fullWidth label="First name" name="first_name" autoComplete="given-name" value={form.first_name} onChange={handleChange} required />
+          <TextField fullWidth label="Last name" name="last_name" autoComplete="family-name" value={form.last_name} onChange={handleChange} required />
+        </div>
+        <TextField fullWidth label="Email address" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
+        <TextField fullWidth label="Password" name="password" autoComplete="new-password" type={showPassword ? "text" : "password"} value={form.password} onChange={handleChange} required
+          slotProps={{ input: { endAdornment: <InputAdornment position="end"><IconButton aria-label={showPassword ? "Hide password" : "Show password"} edge="end" onClick={() => setShowPassword((v) => !v)}>{showPassword ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment> } }} />
+        <TextField fullWidth label="Confirm password" name="confirm_password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.confirm_password} onChange={handleChange} required />
+        <Button fullWidth type="submit" variant="contained" className="tea-auth-submit" disabled={loading || !!success} endIcon={loading ? null : <ArrowForwardRounded />}>
+          {loading ? <CircularProgress size={22} color="inherit" /> : "Create account"}
+        </Button>
+      </Box>
+    </AuthShell>
   );
 }
 

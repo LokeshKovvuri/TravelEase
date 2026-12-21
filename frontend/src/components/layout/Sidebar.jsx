@@ -1,458 +1,59 @@
+import { Drawer, IconButton, useMediaQuery } from "@mui/material";
 import {
-  Box,
-  Drawer,
-  IconButton,
-  Typography,
-  Divider,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
-
-import {
-  Explore,
-  Hotel,
-  Flight,
-  Train,
-  DirectionsBus,
-  LocalTaxi,
-  CalendarMonth,
-  FavoriteBorder,
-  RateReview,
-  Person,
-  LocalOffer,
-  LightMode,
-  DarkMode,
-  Close,
-  AutoAwesome,
+  ExploreRounded, HotelRounded, FlightRounded, TrainRounded, DirectionsBusRounded,
+  LocalTaxiRounded, AutoAwesomeRounded, CalendarMonthRounded, FavoriteBorderRounded,
+  RateReviewRounded, PersonOutlineRounded, LocalOfferRounded, CloseRounded, FlightTakeoff,
+  ArrowOutwardRounded, MoreHorizRounded
 } from "@mui/icons-material";
-
-import { useLocation, useNavigate } from "react-router-dom";
-
-function Sidebar({ mobileOpen, onMobileClose }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-
-  const mainItems = [
-    {
-      label: "Explore",
-      icon: <Explore />,
-      path: "/explore",
-    },
-    {
-      label: "Stays",
-      icon: <Hotel />,
-      path: "/hotels",
-    },
-    {
-      label: "Flights",
-      icon: <Flight />,
-      path: "/flights",
-    },
-    {
-      label: "Trains",
-      icon: <Train />,
-      path: "/trains",
-    },
-    {
-      label: "Buses",
-      icon: <DirectionsBus />,
-      path: "/buses",
-    },
-    {
-      label: "Cabs",
-      icon: <LocalTaxi />,
-      path: "/cabs",
-    },
-    {
-      label: "AI Planner",
-      icon: <AutoAwesome />,
-      path: "/ai-planner",
-    },
-  ];
-
-  const accountItems = [
-    {
-      label: "My Bookings",
-      icon: <CalendarMonth />,
-      path: "/my-bookings",
-    },
-    {
-      label: "Wishlist",
-      icon: <FavoriteBorder />,
-      path: "/wishlist",
-    },
-    {
-      label: "Reviews",
-      icon: <RateReview />,
-      path: "/reviews",
-    },
-    {
-      label: "Profile",
-      icon: <Person />,
-      path: "/profile",
-    },
-    {
-      label: "Offers",
-      icon: <LocalOffer />,
-      path: "/offers",
-    },
-  ];
-
-  const renderItem = (item) => {
-    const active =
-      location.pathname === item.path ||
-      (
-        item.path === "/explore" &&
-        location.pathname === "/home"
-      ) ||
-      (
-        item.path !== "/explore" &&
-        location.pathname.startsWith(item.path)
-      );
-
-    return (
-      <Box
-        key={item.label}
-        onClick={() => {
-          navigate(item.path);
-          if (isMobile) onMobileClose?.();
-        }}
-        sx={{
-          height: 42,
-          px: 1.5,
-          mb: 0.5,
-          borderRadius: 2.5,
-
-          display: "flex",
-          alignItems: "center",
-          gap: 1.5,
-
-          cursor: "pointer",
-
-          color: active
-            ? "#FFFFFF"
-            : "#8992A5",
-
-          background: active
-            ? "linear-gradient(90deg, #6048FF, #7255FF)"
-            : "transparent",
-
-          boxShadow: active
-            ? "0 8px 24px rgba(99, 78, 255, 0.28)"
-            : "none",
-
-          transition:
-            "all 0.2s ease",
-
-          "&:hover": {
-            background: active
-              ? "linear-gradient(90deg, #6048FF, #7255FF)"
-              : "rgba(255,255,255,0.05)",
-
-            color: "#FFFFFF",
-
-            transform:
-              "translateX(2px)",
-          },
-
-          "& svg": {
-            fontSize: 19,
-          },
-        }}
-      >
-        {item.icon}
-
-        <Typography
-          sx={{
-            fontSize: "0.86rem",
-            fontWeight: active ? 700 : 500,
-          }}
-        >
-          {item.label}
-        </Typography>
-      </Box>
-    );
-  };
-
-  const content = (
-    <Box
-      sx={{
-        width: 194,
-        minWidth: 194,
-        height: isMobile ? "100%" : "100vh",
-
-        position: isMobile ? "relative" : "fixed",
-        left: 0,
-        top: 0,
-
-        display: "flex",
-        flexDirection: "column",
-
-        background:
-          "linear-gradient(180deg, #070B15 0%, #080C17 100%)",
-
-        borderRight:
-          "1px solid rgba(108,99,255,0.16)",
-
-        zIndex: 1200,
-
-        overflowY: "auto",
-
-        "&::-webkit-scrollbar": {
-          width: 4,
-        },
-
-        "&::-webkit-scrollbar-thumb": {
-          background: "#252B3A",
-          borderRadius: 10,
-        },
-      }}
-    >
-
-      {isMobile && (
-        <Box sx={{ display: "flex", justifyContent: "flex-end", px: 1.2, pt: 1.1 }}>
-          <IconButton
-            onClick={onMobileClose}
-            aria-label="Close navigation"
-            sx={{ color: "#B9C1D0" }}
-          >
-            <Close />
-          </IconButton>
-        </Box>
-      )}
-
-      {/* ================================================= */}
-      {/* BRAND */}
-      {/* ================================================= */}
-
-      <Box
-        sx={{
-          px: 2,
-          pt: 2,
-          pb: 2,
-        }}
-      >
-        <Typography
-          sx={{
-            fontSize: "1.65rem",
-            lineHeight: 1,
-            fontWeight: 900,
-            letterSpacing: "-1px",
-
-            background:
-              "linear-gradient(90deg, #7C6CFF, #00D4FF)",
-
-            WebkitBackgroundClip:
-              "text",
-
-            WebkitTextFillColor:
-              "transparent",
-          }}
-        >
-          TEA ✈
-        </Typography>
-
-        <Typography
-          sx={{
-            mt: 0.6,
-            color: "#7E8799",
-            fontSize: "0.62rem",
-            letterSpacing: 0.4,
-          }}
-        >
-          Travel Easy Around
-        </Typography>
-      </Box>
-
-      <Divider
-        sx={{
-          borderColor:
-            "rgba(255,255,255,0.06)",
-          mb: 1.5,
-        }}
-      />
-
-      {/* ================================================= */}
-      {/* MAIN NAVIGATION */}
-      {/* ================================================= */}
-
-      <Box sx={{ px: 1.5 }}>
-        {mainItems.map(renderItem)}
-      </Box>
-
-      <Box sx={{ flex: 1 }} />
-
-      <Divider
-        sx={{
-          borderColor:
-            "rgba(255,255,255,0.06)",
-          mx: 1.5,
-          mb: 1.5,
-        }}
-      />
-
-      {/* ================================================= */}
-      {/* ACCOUNT NAVIGATION */}
-      {/* ================================================= */}
-
-      <Box sx={{ px: 1.5 }}>
-        {accountItems.map(renderItem)}
-      </Box>
-
-      {/* ================================================= */}
-      {/* OFFER CARD */}
-      {/* ================================================= */}
-
-      <Box
-        onClick={() => navigate("/offers")}
-        sx={{
-          mx: 1.5,
-          mt: 2,
-          mb: 1.5,
-
-          p: 1.5,
-
-          borderRadius: 3,
-
-          background:
-            "linear-gradient(145deg, rgba(96,72,255,0.16), rgba(0,212,255,0.06))",
-
-          border:
-            "1px solid rgba(108,99,255,0.25)",
-
-          cursor: "pointer",
-
-          "&:hover": {
-            borderColor: "rgba(108,99,255,0.6)",
-          },
-        }}
-      >
-        <Typography
-          sx={{
-            color: "#FFFFFF",
-            fontWeight: 800,
-            fontSize: "0.78rem",
-          }}
-        >
-          Travel picks
-        </Typography>
-
-        <Typography
-          sx={{
-            color: "#8F98A8",
-            fontSize: "0.62rem",
-            mt: 0.4,
-          }}
-        >
-          Explore available routes
-        </Typography>
-
-        <Box
-          sx={{
-            mt: 1.2,
-            py: 0.7,
-
-            textAlign: "center",
-
-            borderRadius: 2,
-
-            background:
-              "linear-gradient(90deg, #6048FF, #775CFF)",
-
-            color: "#FFFFFF",
-
-            fontSize: "0.65rem",
-            fontWeight: 700,
-          }}
-        >
-          EXPLORE
-        </Box>
-      </Box>
-
-      {/* ================================================= */}
-      {/* THEME */}
-      {/* ================================================= */}
-
-      <Box
-        sx={{
-          mx: 1.5,
-          mb: 2,
-
-          display: "flex",
-
-          borderRadius: 3,
-
-          background:
-            "rgba(255,255,255,0.04)",
-
-          border:
-            "1px solid rgba(255,255,255,0.06)",
-
-          p: 0.4,
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 0.5,
-            py: 0.6,
-            color: "#7E8799",
-            fontSize: "0.6rem",
-          }}
-        >
-          <LightMode sx={{ fontSize: 14 }} />
-          Light
-        </Box>
-
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 0.5,
-            py: 0.6,
-            borderRadius: 2,
-            background:
-              "rgba(108,99,255,0.25)",
-            color: "#FFFFFF",
-            fontSize: "0.6rem",
-            fontWeight: 700,
-          }}
-        >
-          <DarkMode sx={{ fontSize: 14 }} />
-          Dark
-        </Box>
-      </Box>
-
-    </Box>
-  );
-
-  if (isMobile) {
-    return (
-      <Drawer
-        anchor="left"
-        open={mobileOpen}
-        onClose={onMobileClose}
-        PaperProps={{
-          sx: {
-            width: 194,
-            background: "#070B15",
-            borderRight: "1px solid rgba(108,99,255,0.24)",
-          },
-        }}
-      >
-        {content}
-      </Drawer>
-    );
-  }
-
-  return content;
+import { Link, useLocation } from "react-router-dom";
+import { travelItems, accountItems, isActiveRoute } from "./navigation";
+
+const icons = { explore: ExploreRounded, hotel: HotelRounded, flight: FlightRounded, train: TrainRounded,
+  bus: DirectionsBusRounded, cab: LocalTaxiRounded, ai: AutoAwesomeRounded, booking: CalendarMonthRounded,
+  favorite: FavoriteBorderRounded, review: RateReviewRounded, person: PersonOutlineRounded, offer: LocalOfferRounded };
+
+function NavItem({ item, pathname, onClick }) {
+  const active = isActiveRoute(pathname, item.path);
+  const Icon = icons[item.icon];
+  return <Link to={item.path} onClick={onClick} aria-current={active ? "page" : undefined} className={active ? "tea-nav-item is-active" : "tea-nav-item"}><Icon /><span>{item.label}</span></Link>;
 }
 
-export default Sidebar;
+function Navigation({ onClose, mobile, pathname }) {
+  return (
+    <div className="tea-side-content">
+      <div className="tea-side-brand-row">
+        <Link to="/explore" onClick={onClose} className="tea-brand" aria-label="TEA home">
+          <span className="tea-brand-mark"><FlightTakeoff /></span><div><strong>TEA</strong><small>Travel Easy Around</small></div>
+        </Link>
+        {mobile && <IconButton onClick={onClose} aria-label="Close navigation"><CloseRounded /></IconButton>}
+      </div>
+      <nav aria-label="Travel navigation" className="tea-side-nav">
+        <p className="tea-nav-label">DISCOVER</p>
+        {travelItems.map((item) => <NavItem key={item.path} item={item} pathname={pathname} onClick={onClose} />)}
+        <p className="tea-nav-label tea-account-label">YOUR JOURNEY</p>
+        {accountItems.map((item) => <NavItem key={item.path} item={item} pathname={pathname} onClick={onClose} />)}
+      </nav>
+      <Link to="/offers" onClick={onClose} className="tea-nav-promo">
+        <span className="tea-promo-icon"><LocalOfferRounded /></span>
+        <div><strong>Travel picks</strong><small>Explore useful booking providers</small></div>
+        <ArrowOutwardRounded />
+      </Link>
+    </div>
+  );
+}
+export default function Sidebar({ mobileOpen, onMobileClose }) {
+  const { pathname } = useLocation();
+  const mobile = useMediaQuery("(max-width:1023px)");
+  if (mobile) return <Drawer open={mobileOpen} onClose={onMobileClose} anchor="left" slotProps={{ paper: { sx: { width: "min(320px, 88vw)", bgcolor: "#0d1627", backgroundImage: "none" } } }}><Navigation onClose={onMobileClose} mobile pathname={pathname} /></Drawer>;
+  return <aside className="tea-sidebar"><Navigation pathname={pathname} /></aside>;
+}
+
+export function MobileNavigation({ onMore }) {
+  const { pathname } = useLocation();
+  const items = [travelItems[0], travelItems[1], travelItems[2], accountItems[0]];
+  const moreActive = [...travelItems, ...accountItems].some((item) => !items.includes(item) && isActiveRoute(pathname, item.path));
+  return <nav className="tea-bottom-nav" aria-label="Quick navigation">
+    {items.map((item) => <NavItem key={item.path} item={item} pathname={pathname} />)}
+    <button className={moreActive ? "tea-nav-item is-active" : "tea-nav-item"} onClick={onMore} type="button" aria-label="More travel options"><MoreHorizRounded /><span>More</span></button>
+  </nav>;
+}
