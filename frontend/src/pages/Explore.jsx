@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
 import {
   Alert,
   Box,
@@ -16,6 +16,7 @@ import { Explore as ExploreIcon, LocationOn, Search, HotelRounded, FlightRounded
 import { DESTINATION_CATEGORIES, INDIA_DESTINATIONS } from "../data/indiaDestinations";
 import { addStop, moveStop, itineraryDistance } from "../data/itinerary";
 import "leaflet/dist/leaflet.css";
+import VectorBasemap from "../components/location/VectorBasemap";
 import MapPlaceSearch from "../components/location/MapPlaceSearch";
 import { placeKey } from "../data/placeSearch";
 
@@ -42,18 +43,18 @@ const CATEGORY_COLOURS = {
 };
 
 
-function MapViewport({ destination, stops, fitVersion }) {
+function MapViewport({ destination, stops, fitVersion, mapStatus }) {
   const map = useMap();
 
   useEffect(() => {
     if (destination) {
-      map.flyTo([destination.lat, destination.lng], destination.id ? 13 : 9, { duration: 0.7 });
+      map.flyTo([destination.lat, destination.lng], mapStatus === "ready" ? (destination.id ? 13 : 9) : 6, { duration: 0.7 });
     } else if (stops.length > 0) {
       map.fitBounds(stops.map(stop => [stop.lat, stop.lng]), { padding: [30, 30], maxZoom: 9, animate: false });
     } else {
       map.flyTo(INDIA_CENTER, 5, { duration: 0.7 });
     }
-  }, [destination, map, stops, fitVersion]);
+  }, [destination, map, stops, fitVersion, mapStatus]);
 
   return null;
 }
@@ -66,8 +67,8 @@ function Explore() {
   const [selectedDestination, setSelectedDestination] = useState(null);
   const [stops, setStops] = useState([]);
   const [fitVersion, setFitVersion] = useState(0);
-  const [mapTilesUnavailable, setMapTilesUnavailable] = useState(false);
-  const tileEvents = useMemo(() => ({loading: () => setMapTilesUnavailable(false), tileerror: () => setMapTilesUnavailable(true)}), []);
+  const [mapStatus, setMapStatus] = useState("loading");
+  const [mapAttempt, setMapAttempt] = useState(0);
 
   const filteredDestinations = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -214,9 +215,9 @@ function Explore() {
           <Box sx={{ order:{xs:1,lg:0}, minWidth: 0 }}>
             <MapPlaceSearch onSelect={place=>{setQuery("");setCategory("All");setSelectedDestination(place);}} onRecenter={fitItinerary} selected={selectedDestination}/>
             <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", position: "relative", isolation: "isolate", zIndex: 0, borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
-              <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
-                <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" eventHandlers={tileEvents} />
-                <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} />
+              <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%", background:"#B8D8EA" }}>
+                <VectorBasemap attempt={mapAttempt} onStatus={setMapStatus} />
+                <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} mapStatus={mapStatus} />
                 {stops.length > 1 && <Polyline positions={stops.map(stop => [stop.lat, stop.lng])} pathOptions={{ color: "#8b7fff", weight: 4, dashArray: "9 8", opacity: .9 }} />}
                 {mapDestinations.map((destination) => {
                   const selected = selectedDestination && placeKey(selectedDestination) === placeKey(destination);
@@ -235,15 +236,17 @@ function Explore() {
                         <span>{destination.category}</span><br />
                         <button type="button" disabled={stopIndex >= 0 || stops.length >= 12} onClick={() => handleAddStop(destination)}>{stopIndex >= 0 ? "In itinerary" : "Add this stop"}</button>
                       </Popup>
-                      {stopIndex >= 0 && <Tooltip permanent direction="top" offset={[0,-8]}>{String(stopIndex + 1)}</Tooltip>}
+                      {(stopIndex >= 0 || selected) && <Tooltip permanent direction="top" offset={[0,-8]}>{stopIndex >= 0 ? String(stopIndex + 1) : destination.name}</Tooltip>}
                     </CircleMarker>
                   );
                 })}
               </MapContainer>
+              <Box sx={{position:"absolute",top:12,right:12,zIndex:401,bgcolor:"rgba(9,18,32,.9)",borderRadius:1.5,color:"#fff",fontWeight:800,fontSize:10.5,px:1,py:.6,pointerEvents:"none"}}>{mapStatus==="ready"?"STREET MAP · OPENFREEMAP":"LOCAL GEOGRAPHIC OVERVIEW"}</Box>
             </Box>
 
-            {mapTilesUnavailable && <Alert severity="warning" role="status" sx={{mt:1.5}}>Map background unavailable. Place search, pins and your itinerary still work. {selectedDestination && <Link href={`https://www.openstreetmap.org/?mlat=${selectedDestination.lat}&mlon=${selectedDestination.lng}#map=13/${selectedDestination.lat}/${selectedDestination.lng}`} target="_blank" rel="noreferrer" sx={{fontWeight:800,color:"inherit",textDecoration:"underline"}}>Open selected pin in OpenStreetMap ↗</Link>}</Alert>}
-            <Typography sx={{fontSize:11.5,color:"#AAB8CC",mt:1}}>Basemap: <Link href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenStreetMap contributors</Link> · <Link href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Report a basemap issue</Link></Typography>
+            {mapStatus === "loading" && <Alert severity="info" sx={{mt:1.5}}>Loading the street map; the local overview and itinerary remain available.</Alert>}
+            {mapStatus === "fallback" && <Alert severity="warning" role="status" sx={{mt:1.5}}>Street map unavailable. Showing a coarse local land-and-water overview, not streets. Place search, pins and your itinerary still work. <Button size="small" onClick={()=>setMapAttempt(n=>n+1)}>Retry street map</Button> {selectedDestination && <Link href={`https://www.openstreetmap.org/?mlat=${selectedDestination.lat}&mlon=${selectedDestination.lng}#map=13/${selectedDestination.lat}/${selectedDestination.lng}`} target="_blank" rel="noreferrer" sx={{fontWeight:800,color:"inherit",textDecoration:"underline"}}>Open selected pin in OpenStreetMap ↗</Link>}</Alert>}
+            <Typography sx={{fontSize:11.5,color:"#AAB8CC",mt:1}}>Basemap: <Link href="https://openfreemap.org/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenFreeMap</Link> · <Link href="https://openmaptiles.org/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>© OpenMapTiles</Link> · <Link href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>OpenStreetMap contributors</Link> · <Link href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Report a basemap issue</Link> · Local overview: <Link href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer" sx={{color:"#B9AFFF"}}>Natural Earth</Link></Typography>
             {selectedDestination ? (
               <Box sx={{ mt: 2, p: { xs: 2, md: 2.5 }, borderRadius: 3, border: "1px solid #303A51", background: "linear-gradient(120deg, rgba(91,75,255,.2), rgba(12,18,29,.95))", display: "flex", gap: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" } }}>
                 <Box>
