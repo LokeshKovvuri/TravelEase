@@ -100,10 +100,10 @@ function Reviews() {
   return (
     <Box sx={{ minHeight: "100vh", background: "#0B0F17", py: { xs: 4, md: 6 } }}>
       <Container maxWidth="md">
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2, mb: 4 }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", flexDirection: { xs: "column", sm: "row" }, alignItems: "flex-start", gap: 2, mb: 4 }}>
           <Box>
             <Typography sx={{ color: "#00D4FF", fontSize: "0.78rem", fontWeight: 800, letterSpacing: 1.6 }}>TRAVELER REVIEWS</Typography>
-            <Typography variant="h3" sx={{ color: "#fff", fontWeight: 900, mt: 0.8 }}>Your experiences</Typography>
+            <Typography variant="h3" sx={{ color: "#fff", fontWeight: 800, mt: 0.8, fontSize: { xs: "2rem", sm: "2.7rem" }, letterSpacing: "-.045em" }}>Your experiences</Typography>
           </Box>
           <Button onClick={() => navigate("/my-bookings")} startIcon={<ArrowBack />} sx={{ color: "#B8C0CC", textTransform: "none" }}>Bookings</Button>
         </Box>

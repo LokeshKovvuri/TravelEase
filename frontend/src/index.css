@@ -562,3 +562,153 @@ img{
 .tea-map .leaflet-control-attribution a {
   color: #8f98a8 !important;
 }
+/* TEA design system: mobile-first, keyboard accessible, reduced-motion friendly. */
+:root {
+  --tea-bg: #090f1e;
+  --tea-surface: #111b2e;
+  --tea-border: #28364d;
+  --tea-text: #f4f6fd;
+  --tea-muted: #a5b0c4;
+  --tea-accent: #a99bff;
+  --tea-primary: #7564f3;
+  --tea-sidebar: 228px;
+  --tea-bottom-nav: 68px;
+}
+:focus-visible { outline: 3px solid #a99bff; outline-offset: 3px; }
+.tea-brand { display:flex; align-items:center; gap:12px; color:var(--tea-text); }
+.tea-brand-mark { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(145deg,#8a76ff,#515fd2); box-shadow:0 8px 24px #6253d84d; flex-shrink:0; }
+.tea-brand-mark svg { color:white; font-size:25px; }
+.tea-brand strong { display:block; font-size:1.45rem; line-height:1.12; letter-spacing:-.055em; }
+.tea-brand small { color:var(--tea-muted); display:block; font-size:.66rem; margin-top:3px; white-space:nowrap; }
+.tea-kicker { color:#b7adff; font-size:.7rem !important; font-weight:700 !important; letter-spacing:.16em !important; }
+.tea-auth { min-height:100vh; min-height:100dvh; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); background:var(--tea-bg); color:var(--tea-text); }
+.tea-auth-story { position:relative; overflow:hidden; margin:16px; border:1px solid #39445f; border-radius:28px; min-height:650px; display:flex; align-items:stretch; }
+.tea-auth-art, .tea-auth-art svg { position:absolute; inset:0; width:100%; height:100%; }
+.tea-auth-story::after { content:""; z-index:1; position:absolute; inset:0; background:linear-gradient(180deg,#080e20a1 0%,#080e2022 32%,#080e20c9 78%,#080e20ea 100%); pointer-events:none; }
+.tea-auth-story-content { position:relative; z-index:2; width:100%; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(28px,4.2vw,64px); }
+.tea-auth-message { margin-top:auto; padding-top:90px; }
+.tea-auth-message h1 { margin:15px 0; font-size:clamp(2.7rem,5.2vw,5.3rem); font-weight:700; line-height:1.04; letter-spacing:-.065em; }
+.tea-auth-message h1 em { color:#f5b599; font-style:normal; }
+.tea-auth-message p { max-width:440px; color:#e2e8f4; font-size:clamp(.9rem,1.4vw,1.07rem); line-height:1.7; }
+.tea-auth-features { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.tea-auth-features span { display:flex; align-items:center; gap:7px; background:#101b30af; border:1px solid #b7c6e33b; padding:9px 13px; border-radius:999px; font-size:.74rem; color:#e9edf7; }
+.tea-auth-features svg { font-size:17px; color:#c6baff; }
+.tea-story-caption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-top:1px solid #b7c6e33b; padding-top:16px; margin-top:36px; color:#c3cddd; font-size:.68rem; letter-spacing:.05em; }
+.tea-auth-form-section { display:grid; align-items:center; justify-items:center; padding:48px clamp(24px,5vw,90px); }
+.tea-auth-form { width:100%; max-width:450px; min-width:0; }
+.tea-auth-mobile-brand { display:none; }
+.tea-auth-fields { display:grid; gap:16px; }
+.tea-auth-fields .MuiOutlinedInput-root { background:#111a2c; border-radius:12px; }
+.tea-auth-fields .MuiOutlinedInput-notchedOutline { border-color:#33435b; }
+.tea-auth-fields .MuiInputLabel-root { color:#b4bfd3; }
+.tea-auth-fields .MuiOutlinedInput-input { font-size:16px; }
+.tea-auth-name-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.tea-auth-fields .tea-auth-submit { min-height:52px; border-radius:12px; background:linear-gradient(110deg,#6e5bea,#6657d5); box-shadow:0 10px 26px #5140cc3d; font-size:.95rem; }
+.tea-auth-fields .tea-auth-submit:hover { background:linear-gradient(110deg,#7e6df5,#7566e7); }
+.tea-auth-footer { text-align:center; margin-top:26px; color:#b1bdd1; font-size:.86rem; line-height:1.75; }
+.tea-auth-footer a { color:#bfafff; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:899px) {
+  .tea-auth { grid-template-columns:1fr; }
+  .tea-auth-story { display:none; }
+  .tea-auth-form-section { padding:clamp(22px,6vw,44px) max(20px,env(safe-area-inset-left)); background:radial-gradient(ellipse at 85% 0%,#3d326a66,transparent 42%), var(--tea-bg); align-items:center; min-height:100dvh; }
+  .tea-auth-mobile-brand { display:flex; margin-bottom:34px; }
+}
+@media (max-width:359px) { .tea-auth-name-fields { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+
+.tea-app-shell { min-height:100dvh; background:var(--tea-bg); color:var(--tea-text); }
+.tea-sidebar { position:fixed; inset:0 auto 0 0; width:var(--tea-sidebar); z-index:120; border-right:1px solid #26334a; background:#0d1627; }
+.tea-side-content { height:100%; overflow-y:auto; display:flex; flex-direction:column; padding:22px 14px 18px; scrollbar-width:thin; }
+.tea-side-brand-row { padding:0 7px 23px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.tea-side-nav { display:flex; flex-direction:column; gap:4px; }
+.tea-nav-label { padding:9px 11px 4px; color:#8494ae; font-weight:700; letter-spacing:.13em; font-size:.64rem; }
+.tea-account-label { margin-top:13px; border-top:1px solid #28344a; padding-top:16px; }
+.tea-nav-item { display:flex; align-items:center; gap:12px; color:#a7b4cb; min-height:44px; padding:10px 12px; border:1px solid transparent; border-radius:10px; font-size:.83rem; font-weight:500; text-decoration:none; cursor:pointer; background:none; font-family:inherit; }
+.tea-nav-item svg { color:#9caac4; width:20px; height:20px; flex-shrink:0; }
+.tea-nav-item:hover { color:#fff; background:#1b2943; }
+.tea-nav-item.is-active { color:#fff; background:linear-gradient(110deg,#6251d6,#5147b5); border-color:#8479f0; box-shadow:0 6px 18px #30276d66; font-weight:700; }
+.tea-nav-item.is-active svg { color:#fff; }
+.tea-nav-promo { display:flex; align-items:center; gap:9px; padding:13px 10px; margin-top:22px; background:linear-gradient(125deg,#292448,#142e41); border:1px solid #464568; border-radius:13px; color:#e7e4fa; }
+.tea-promo-icon { display:grid; place-items:center; width:30px; height:30px; flex-shrink:0; color:#d5baff; background:#55437d; border-radius:8px; }
+.tea-nav-promo div { min-width:0; }
+.tea-nav-promo strong { display:block; font-size:.77rem; }
+.tea-nav-promo small { display:block; font-size:.62rem; color:#b8c5d7; line-height:1.5; margin-top:2px; }
+.tea-nav-promo > svg { width:18px; flex-shrink:0; }
+.tea-app-main { margin-left:var(--tea-sidebar); min-width:0; }
+.tea-page-content { min-width:0; outline:none; }
+.tea-top-header { position:sticky; top:0; z-index:110; height:72px; padding:0 clamp(16px,2.5vw,35px); display:flex; align-items:center; justify-content:space-between; gap:12px; background:#0c1526ed; border-bottom:1px solid #25334a; backdrop-filter:blur(16px); }
+.tea-header-left,.tea-header-right { display:flex; align-items:center; gap:14px; min-width:0; }
+.tea-header-context { display:grid; gap:1px; min-width:0; }
+.tea-header-context span { color:#a2add0; font-size:.64rem; letter-spacing:.12em; font-weight:600; }
+.tea-header-context strong { color:#f5f7fc; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tea-header-menu.MuiIconButton-root, .tea-mobile-logo { display:none; }
+.tea-currency { color:#c1ccdf; font-size:.73rem; font-weight:600; padding:8px 11px; background:#162238; border:1px solid #2a3c56; border-radius:8px; white-space:nowrap; }
+.tea-profile-button { display:flex; align-items:center; gap:9px; border:1px solid #2a3a53; border-radius:12px; padding:5px 8px; background:#111e32; color:#e5ebf6; cursor:pointer; font-family:inherit; min-height:48px; max-width:230px; }
+.tea-profile-button:hover { background:#22314d; }
+.tea-profile-copy { min-width:0; text-align:left; display:grid; gap:1px; }
+.tea-profile-copy strong { font-size:.77rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tea-profile-copy small { color:#a4b2c9; font-size:.65rem; }
+.tea-profile-button > svg { width:18px; color:#a4b2c9; flex-shrink:0; }
+.tea-bottom-nav { display:none; }
+.tea-skip-link { position:fixed; left:12px; top:12px; z-index:1600; color:white; background:#5b4aca; padding:12px 18px; border-radius:10px; transform:translateY(-160%); }
+.tea-skip-link:focus { transform:none; }
+@media(max-width:1023px) {
+  .tea-sidebar { display:none; }
+  .tea-app-main { margin-left:0; }
+  .tea-page-content { padding-bottom:calc(var(--tea-bottom-nav) + env(safe-area-inset-bottom)); }
+  .tea-top-header { height:64px; padding:0 14px; }
+  .tea-header-menu.MuiIconButton-root { display:inline-flex; width:42px; height:42px; color:#d9d6fb; }
+  .tea-mobile-logo { display:flex; align-items:center; gap:5px; color:#e6e0ff; font-weight:800; font-size:1.13rem; letter-spacing:-.03em; }
+  .tea-mobile-logo svg { width:23px; color:#a99bff; }
+  .tea-header-context { border-left:1px solid #30415a; padding-left:12px; }
+  .tea-header-context span { display:none; }
+  .tea-header-context strong { font-size:.86rem; }
+  .tea-header-left, .tea-header-right { gap:9px; }
+  .tea-bottom-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:fixed; bottom:0; left:0; right:0; z-index:115; border-top:1px solid #35415a; background:#101a2ded; backdrop-filter:blur(20px); padding:5px 5px calc(5px + env(safe-area-inset-bottom)); min-height:var(--tea-bottom-nav); }
+  .tea-bottom-nav .tea-nav-item { flex-direction:column; min-width:0; min-height:56px; padding:6px 2px; gap:4px; justify-content:center; text-align:center; font-size:.65rem; border-radius:10px; }
+  .tea-bottom-nav .tea-nav-item svg { width:22px; height:22px; }
+  .tea-bottom-nav .tea-nav-item.is-active { background:#2e2c60; border-color:#7265c5; box-shadow:none; color:#e1dcff; }
+}
+@media(max-width:599px) {
+  .tea-header-context, .tea-currency, .tea-profile-copy, .tea-profile-button>svg { display:none; }
+  .tea-profile-button { padding:3px; border:0; background:transparent; min-height:44px; }
+  .tea-side-content { padding-top:16px; }
+  .tea-nav-item { min-height:46px; }
+  .tea-page-content .MuiContainer-root { padding-left:16px; padding-right:16px; }
+  .tea-page-content .MuiOutlinedInput-input { font-size:16px; }
+}
+
+.tea-explore-hero { position:relative; isolation:isolate; overflow:hidden; min-height:292px; display:flex; align-items:center; border:1px solid #4e557c; border-radius:24px; padding:clamp(23px,4vw,52px); background:radial-gradient(ellipse at 84% 25%,#4d467c,transparent 50%),linear-gradient(130deg,#182840,#211d42 70%,#27334e); margin-bottom:30px; }
+.tea-explore-hero-copy { position:relative; z-index:2; max-width:660px; }
+.tea-explore-hero h1 { font-size:clamp(2rem,4.6vw,3.7rem); letter-spacing:-.045em; line-height:1.09; margin:13px 0; font-weight:700; }
+.tea-explore-hero h1 em { color:#f4b899; font-style:normal; }
+.tea-explore-hero p { color:#d1d9e9; font-size:clamp(.84rem,1.15vw,.98rem); max-width:460px; line-height:1.75; }
+.tea-explore-cta { display:inline-flex; align-items:center; gap:9px; background:#7461de; color:white; border:1px solid #a89bf0; min-height:45px; padding:9px 15px; border-radius:11px; font-size:.8rem; font-weight:700; margin-top:21px; }
+.tea-explore-cta:hover { background:#8573ea; }
+.tea-explore-cta svg { width:18px; }
+.tea-explore-orbit { position:absolute; width:min(42%,370px); aspect-ratio:1; right:3%; top:50%; transform:translateY(-50%); border-radius:50%; border:1px dashed #91a5de55; background:radial-gradient(circle,#8073d94f,transparent 60%); display:grid; place-items:center; }
+.tea-orbit-ring { position:absolute; inset:12%; border:1px solid #a0ace34d; border-radius:50%; }
+.tea-orbit-ring-2 { inset:25%; border-style:dashed; transform:rotate(20deg); }
+.tea-orbit-center { width:36%; height:36%; border-radius:50%; display:grid; place-items:center; color:#c8c3ff; border:1px solid #a6a5ff54; background:linear-gradient(145deg,#5d54b3a6,#b1b3ec24); box-shadow:0 12px 35px #0c12263b; }
+.tea-orbit-center svg { width:62%; height:62%; }
+.tea-orbit-pin { position:absolute; width:14%; height:14%; display:grid; place-items:center; border-radius:12px; box-shadow:0 6px 22px #12182d70; }
+.tea-orbit-pin-1 { top:12%; right:12%; background:#f5b599; color:#30284b; }
+.tea-orbit-pin-2 { bottom:20%; left:4%; background:#7b75cb; color:white; }
+.tea-orbit-caption { position:absolute; bottom:5%; color:#c6d1ec; font-size:.6rem; letter-spacing:.12em; }
+.tea-journey-options { margin-bottom:33px; }
+.tea-section-heading { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:15px; }
+.tea-section-heading h2 { font-size:clamp(1.2rem,2vw,1.6rem); letter-spacing:-.035em; font-weight:700; line-height:1.25; margin-top:6px; }
+.tea-section-heading a { color:#c4baff; display:flex; align-items:center; gap:5px; font-weight:600; font-size:.75rem; min-height:36px; }
+.tea-section-heading a svg { width:16px; }
+.tea-journey-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.tea-journey-tile { display:flex; align-items:center; gap:12px; padding:16px 14px; min-width:0; min-height:86px; border:1px solid #303b55; border-radius:15px; background:linear-gradient(135deg,#172237,#121a2d); transition:transform .2s,border-color .2s,background .2s; }
+.tea-journey-tile:hover { transform:translateY(-2px); border-color:var(--tile-accent); background:#1c2a45; }
+.tea-journey-tile>div:nth-child(2) { flex:1; min-width:0; }
+.tea-journey-icon { width:43px; height:43px; flex-shrink:0; display:grid; place-items:center; background:color-mix(in srgb,var(--tile-accent) 17%,transparent); border-radius:12px; color:var(--tile-accent); }
+.tea-journey-icon svg { font-size:23px; }
+.tea-journey-tile strong { display:block; color:#f4f6fd; font-size:.9rem; line-height:1.35; }
+.tea-journey-tile small { display:block; font-size:.68rem; line-height:1.45; color:#a8b5c9; margin-top:4px; }
+.tea-journey-arrow { color:var(--tile-accent); width:17px !important; flex-shrink:0; }
+@media(min-width:1400px) { .tea-journey-grid { grid-template-columns:repeat(6,minmax(0,1fr)); } .tea-journey-tile { flex-direction:column; align-items:flex-start; position:relative; padding:16px 12px; } .tea-journey-arrow { position:absolute; top:16px; right:12px; } }
+@media(max-width:899px) { .tea-explore-hero { min-height:254px; } .tea-explore-orbit { opacity:.55; right:-8%; } .tea-explore-hero-copy { max-width:75%; } }
+@media(max-width:599px) { .tea-explore-hero { padding:22px 18px; border-radius:18px; min-height:0; margin-bottom:24px; } .tea-explore-hero-copy { max-width:100%; } .tea-explore-orbit { width:190px; right:-118px; top:22%; opacity:.28; } .tea-orbit-caption, .tea-orbit-pin-2 { display:none; } .tea-explore-hero h1 { font-size:2rem; } .tea-journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .tea-journey-tile { padding:12px 10px; gap:8px; min-height:76px; border-radius:12px; } .tea-journey-icon { width:36px; height:36px; border-radius:10px; } .tea-journey-icon svg { width:20px; } .tea-journey-tile strong { font-size:.82rem; } .tea-journey-tile small { font-size:.64rem; } .tea-journey-arrow { display:none !important; } }

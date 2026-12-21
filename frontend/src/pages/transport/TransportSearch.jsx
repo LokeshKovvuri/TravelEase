@@ -173,7 +173,7 @@ function TransportSearch({ type }) {
           }}
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: type === "cab" ? "1fr 1fr 1fr auto" : "1fr 1fr auto" },
+            gridTemplateColumns: { xs: "minmax(0,1fr)", sm: "repeat(2,minmax(0,1fr))", xl: type === "cab" ? "repeat(3,minmax(0,1fr)) auto" : "repeat(2,minmax(0,1fr)) auto" },
             gap: 1,
             p: 1,
             mb: 2.5,
@@ -187,7 +187,7 @@ function TransportSearch({ type }) {
             size="small"
             value={origin}
             onChange={(event) => setOrigin(event.target.value)}
-            placeholder="Leaving from"
+            label="Leaving from"
             InputProps={{ startAdornment: <LocationOn sx={{ mr: 1, color: config.accent }} /> }}
             sx={fieldStyle}
           />
@@ -195,7 +195,7 @@ function TransportSearch({ type }) {
             size="small"
             value={destination}
             onChange={(event) => setDestination(event.target.value)}
-            placeholder="Going to"
+            label="Going to"
             InputProps={{ startAdornment: <Route sx={{ mr: 1, color: config.accent }} /> }}
             sx={fieldStyle}
           />
@@ -204,7 +204,7 @@ function TransportSearch({ type }) {
               size="small"
               value={vehicleType}
               onChange={(event) => setVehicleType(event.target.value)}
-              placeholder="Vehicle type (optional)"
+              label="Vehicle type (optional)"
               sx={fieldStyle}
             />
           )}
@@ -212,7 +212,7 @@ function TransportSearch({ type }) {
             type="submit"
             disabled={loading}
             startIcon={<Search />}
-            sx={primaryButton(config.accent)}
+            sx={{ ...primaryButton(config.accent), minHeight: 44, gridColumn: { sm: type === "cab" ? "auto" : "1 / -1", xl: "auto" } }}
           >
             {loading ? "Searching" : searchLabel}
           </Button>

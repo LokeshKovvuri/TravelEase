@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 import {
   Box,
@@ -10,13 +10,22 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Explore as ExploreIcon, LocationOn, Search } from "@mui/icons-material";
+import { Explore as ExploreIcon, LocationOn, Search, HotelRounded, FlightRounded, TrainRounded, DirectionsBusRounded, LocalTaxiRounded, AutoAwesomeRounded, ArrowOutwardRounded } from "@mui/icons-material";
 
 import { DESTINATION_CATEGORIES, INDIA_DESTINATIONS } from "../data/indiaDestinations";
 import "leaflet/dist/leaflet.css";
 
 
 const INDIA_CENTER = [22.8, 78.9];
+const journeyOptions = [
+  { label: "Stays", detail: "Find a place to unwind", path: "/hotels", icon: HotelRounded, accent: "#b7a8fa" },
+  { label: "Flights", detail: "Take to the skies", path: "/flights", icon: FlightRounded, accent: "#9fc5fe" },
+  { label: "Trains", detail: "Explore by rail", path: "/trains", icon: TrainRounded, accent: "#f2bb8b" },
+  { label: "Buses", detail: "Travel by road", path: "/buses", icon: DirectionsBusRounded, accent: "#94ddb8" },
+  { label: "Cabs", detail: "Get around town", path: "/cabs", icon: LocalTaxiRounded, accent: "#9ce5ef" },
+  { label: "AI Planner", detail: "Build your itinerary", path: "/ai-planner", icon: AutoAwesomeRounded, accent: "#e8b4f2" },
+];
+
 const CATEGORY_COLOURS = {
   Heritage: "#A78BFA",
   Nature: "#34D399",
@@ -86,20 +95,40 @@ function Explore() {
   return (
     <Box sx={{ minHeight: "calc(100vh - 72px)", background: "radial-gradient(circle at 70% 0%, rgba(85, 73, 255, .2), transparent 30%), #060A13", py: { xs: 3, md: 4 } }}>
       <Container maxWidth="xl">
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 3, flexWrap: "wrap", mb: 3 }}>
-          <Box sx={{ maxWidth: 760 }}>
-            <Typography sx={{ color: "#A79BFF", fontSize: 11, fontWeight: 800, letterSpacing: 2, textTransform: "uppercase" }}>TravelEase · Explore India</Typography>
-            <Typography sx={{ color: "#fff", mt: 0.75, fontSize: { xs: 30, md: 44 }, lineHeight: 1.1, fontWeight: 900, letterSpacing: "-1.5px" }}>Discover India, place by place</Typography>
-            <Typography sx={{ color: "#9BA4B5", mt: 1.25, lineHeight: 1.75 }}>
-              Browse {INDIA_DESTINATIONS.length} curated tourist highlights across every region, then search available stays for a destination.
-            </Typography>
+        <section className="tea-explore-hero">
+          <div className="tea-explore-hero-copy">
+            <span className="tea-kicker">TEA · EXPLORE INDIA</span>
+            <h1>Every journey<br />starts <em>somewhere.</em></h1>
+            <p>Discover new places, find a stay, plan transport and make the most of your next trip.</p>
+            <a className="tea-explore-cta" href="#destination-map"><LocationOn /> Explore the map <ArrowOutwardRounded /></a>
+          </div>
+          <div className="tea-explore-orbit" aria-hidden="true">
+            <div className="tea-orbit-ring tea-orbit-ring-1" /><div className="tea-orbit-ring tea-orbit-ring-2" />
+            <span className="tea-orbit-pin tea-orbit-pin-1"><LocationOn /></span><span className="tea-orbit-pin tea-orbit-pin-2"><FlightRounded /></span>
+            <span className="tea-orbit-center"><ExploreIcon /></span>
+            <span className="tea-orbit-caption">INDIA · 28 STATES &amp; 8 UTs</span>
+          </div>
+        </section>
+        <section className="tea-journey-options" aria-label="Plan your trip">
+          <div className="tea-section-heading"><div><span className="tea-kicker">PLAN YOUR TRIP</span><h2>How do you want to travel?</h2></div><RouterLink to="/offers">Explore travel picks <ArrowOutwardRounded /></RouterLink></div>
+          <div className="tea-journey-grid">
+            {journeyOptions.map(({ label, detail, path, icon: Icon, accent }) => (
+              <RouterLink to={path} key={path} className="tea-journey-tile" style={{ "--tile-accent": accent }}>
+                <div className="tea-journey-icon"><Icon /></div><div><strong>{label}</strong><small>{detail}</small></div><ArrowOutwardRounded className="tea-journey-arrow" />
+              </RouterLink>
+            ))}
+          </div>
+        </section>
+        <Box id="destination-map" sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 2, flexWrap: "wrap", mb: 2.2, scrollMarginTop: "84px" }}>
+          <Box sx={{ maxWidth: 710 }}>
+            <Typography className="tea-kicker">THE DISCOVERY MAP</Typography>
+            <Typography component="h2" sx={{ color: "#fff", mt: 0.6, fontSize: { xs: 24, sm: 30, md: 35 }, lineHeight: 1.2, fontWeight: 700, letterSpacing: "-.045em" }}>Discover India, place by place</Typography>
+            <Typography sx={{ color: "#a5b0c4", mt: 0.8, lineHeight: 1.65, fontSize: ".88rem" }}>Browse {INDIA_DESTINATIONS.length} curated highlights and find available stays near your destination.</Typography>
           </Box>
-          <Box sx={{ color: "#8E97AB", fontSize: 12, maxWidth: 280 }}>
-            This is a curated starting map, not a claim to list every attraction. For the full national directory, visit the <Link href="https://www.incredibleindia.gov.in/en/destinations" target="_blank" rel="noreferrer" sx={{ color: "#B7B0FF" }}>official tourism portal</Link>.
-          </Box>
+          <Link href="https://www.incredibleindia.gov.in/en/destinations" target="_blank" rel="noreferrer" sx={{ color: "#B7B0FF", fontSize: 12 }}>Official tourism directory ↗</Link>
         </Box>
 
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "330px minmax(0, 1fr)" }, gap: 2.5, alignItems: "start" }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(250px, 320px) minmax(0, 1fr)" }, gap: 2.5, alignItems: "start" }}>
           <Box sx={{ p: 2, border: "1px solid #283246", borderRadius: 3.5, background: "rgba(15, 20, 32, .92)" }}>
             <Typography sx={{ color: "#fff", fontWeight: 800, fontSize: 16 }}>Find a destination</Typography>
             <TextField
@@ -108,6 +137,7 @@ function Explore() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Place, state or interest"
+              slotProps={{ htmlInput: { "aria-label": "Search destinations" } }}
               InputProps={{ startAdornment: <Search sx={{ mr: 1, color: "#8B7FFF" }} /> }}
               sx={{ mt: 1.5, ...searchFieldSx }}
             />
@@ -118,7 +148,7 @@ function Explore() {
                   label={option}
                   onClick={() => setCategory(option)}
                   sx={{
-                    height: 29,
+                    height: 36,
                     border: category === option ? "1px solid #8B7FFF" : "1px solid #2A3441",
                     color: category === option ? "#fff" : "#AAB2BF",
                     background: category === option ? "rgba(108,99,255,.24)" : "transparent",
@@ -131,7 +161,7 @@ function Explore() {
               <Typography sx={{ color: "#9BA4B5", fontSize: 12 }}>{filteredDestinations.length} places shown</Typography>
               {(query || category !== "All" || selectedDestination) && <Button size="small" onClick={resetMap} sx={{ color: "#B7B0FF", textTransform: "none" }}>Reset</Button>}
             </Box>
-            <Box sx={{ maxHeight: { xs: 330, lg: 510 }, overflowY: "auto", pr: 0.5, display: "flex", flexDirection: "column", gap: 1 }}>
+            <Box sx={{ maxHeight: { xs: 200, sm: 285, lg: 480 }, overflowY: "auto", pr: 0.5, display: "flex", flexDirection: "column", gap: 1 }}>
               {filteredDestinations.map((destination) => {
                 const selected = selectedDestination?.name === destination.name;
                 return (
@@ -140,6 +170,7 @@ function Explore() {
                     component="button"
                     type="button"
                     onClick={() => setSelectedDestination(destination)}
+                    aria-pressed={selected}
                     sx={{ textAlign: "left", p: 1.35, borderRadius: 2, border: selected ? "1px solid #8B7FFF" : "1px solid #263143", background: selected ? "rgba(108,99,255,.17)" : "#0C121D", color: "#fff", cursor: "pointer", "&:hover": { borderColor: "#7768FF" } }}
                   >
                     <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
@@ -156,7 +187,7 @@ function Explore() {
 
           <Box sx={{ minWidth: 0 }}>
             <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
-              <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom style={{ height: "100%", width: "100%" }}>
+              <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
                 <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                 <MapViewport destination={selectedDestination} />
                 {filteredDestinations.map((destination) => {

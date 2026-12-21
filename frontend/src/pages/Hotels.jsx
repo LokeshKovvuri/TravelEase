@@ -131,6 +131,7 @@ function Hotels() {
           onSubmit={handleSearch}
           sx={{
             display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
             gap: 1,
             p: 1,
             mb: 3,
@@ -145,6 +146,7 @@ function Hotels() {
             value={destination}
             onChange={(event) => setDestination(event.target.value)}
             placeholder="Search by city"
+            slotProps={{ htmlInput: { "aria-label": "Search stays by city" } }}
             InputProps={{ startAdornment: <Hotel sx={{ mr: 1, color: "#8B7FFF" }} /> }}
             sx={searchFieldStyle}
           />
@@ -231,7 +233,8 @@ const searchFieldStyle = {
 
 
 const searchButtonStyle = {
-  minWidth: { xs: 105, sm: 130 },
+  minWidth: { xs: 0, sm: 130 },
+  minHeight: 44,
   color: "#FFFFFF",
   borderRadius: 2,
   textTransform: "none",
