@@ -6,7 +6,7 @@ import { getBookingProviders } from "../../data/bookingProviders";
 const icons = { flight: FlightTakeoff, train: Train, bus: DirectionsBus, cab: LocalTaxi };
 const labels = { flight: "Flights", train: "Trains", bus: "Buses", cab: "Cabs" };
 
-export default function ExternalBookingCards({ type = "all", sx }) {
+export default function ExternalBookingCards({ type = "all", sx, journey }) {
   const [selected, setSelected] = useState(null);
   const headingId = useId();
   const dialogId = useId();
@@ -55,6 +55,7 @@ export default function ExternalBookingCards({ type = "all", sx }) {
               <Typography id={descriptionId} sx={{ color: "#C0CADB", mb: 1.5 }}>
                 You’ll leave TEA and open the provider’s website in a new tab. Their prices, availability, booking, payment, cancellation and support terms apply.
               </Typography>
+              {journey && <Box sx={{ mb: 1.5, p: 1.25, border: "1px solid #344156", borderRadius: 2 }}><Typography sx={{fontWeight:800}}>Your planned route</Typography><Typography sx={{fontSize:13}}>{journey.origin || "Any origin"} → {journey.destination || "Any destination"}{journey.date ? " · " + journey.date : ""}</Typography><Typography sx={{fontSize:12,color:"#BFD0E8"}}>Please enter these details on the provider site. TEA does not transmit them.</Typography></Box>}
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, p: 1.25, bgcolor: "rgba(142,198,255,.08)", borderRadius: 2 }}>
                 <ShieldOutlined sx={{ color: "#A8C9F5" }} aria-hidden="true" />
                 <Typography sx={{ fontSize: 12.5, color: "#BFD0E8", overflowWrap: "anywhere" }}>{new URL(selected.url).hostname} · No TEA account or trip details are sent.</Typography>

@@ -4,7 +4,7 @@ import { BOOKING_PROVIDERS, getBookingProviders } from "../src/data/bookingProvi
 
 const expectedHosts = new Set([
   "www.skyscanner.co.in", "www.goindigo.in", "www.irctc.co.in", "www.redbus.in",
-  "www.uber.com", "outstation.olacabs.com",
+  "www.abhibus.com", "www.ixigo.com", "www.uber.com", "outstation.olacabs.com",
 ]);
 
 test("all four booking categories have providers", () => {
@@ -13,7 +13,7 @@ test("all four booking categories have providers", () => {
     assert.ok(matches.length > 0, type);
     assert.ok(matches.every((provider) => provider.type === type));
   }
-  assert.equal(getBookingProviders("all").length, 7);
+  assert.equal(getBookingProviders("all").length, 9);
   assert.deepEqual(getBookingProviders("unknown"), []);
 });
 

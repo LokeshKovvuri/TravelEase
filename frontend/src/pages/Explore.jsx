@@ -282,7 +282,7 @@ function Explore() {
               {[["Flight","/flights"],["Train","/trains"],["Bus","/buses"],["Cab","/cabs"]].map(([label,path]) => <Box key={path} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, py: 1, borderTop: "1px solid #283246" }}>
                 <Typography sx={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{label}</Typography>
                 <Chip size="small" label="Live unavailable" sx={{ color: "#FFC79C", bgcolor: "#392A27" }} />
-                <RouterLink to={path} style={{ color: "#BCB4FF", fontSize: 12 }}>Check options ↗</RouterLink>
+                <RouterLink to={path} state={stops.length >= 2 ? {origin:stops[0].city,destination:stops[stops.length-1].city} : undefined} style={{ color: "#BCB4FF", fontSize: 12 }}>Check options ↗</RouterLink>
               </Box>)}
             </Box>
           </Box>
