@@ -15,6 +15,8 @@ import { Explore as ExploreIcon, LocationOn, Search, HotelRounded, FlightRounded
 import { DESTINATION_CATEGORIES, INDIA_DESTINATIONS } from "../data/indiaDestinations";
 import { addStop, moveStop, itineraryDistance } from "../data/itinerary";
 import "leaflet/dist/leaflet.css";
+import MapPlaceSearch from "../components/location/MapPlaceSearch";
+import { placeKey } from "../data/placeSearch";
 
 
 const INDIA_CENTER = [22.8, 78.9];
@@ -35,6 +37,7 @@ const CATEGORY_COLOURS = {
   Culture: "#FB7185",
   Adventure: "#F97316",
   Wildlife: "#A3E635",
+  Town: "#65DAFF", Transport: "#FBC47E", Landmark: "#C8A7FF", Coordinates: "#F4F6FF",
 };
 
 
@@ -43,7 +46,7 @@ function MapViewport({ destination, stops, fitVersion }) {
 
   useEffect(() => {
     if (destination) {
-      map.flyTo([destination.lat, destination.lng], 9, { duration: 0.7 });
+      map.flyTo([destination.lat, destination.lng], destination.id ? 13 : 9, { duration: 0.7 });
     } else if (stops.length > 0) {
       map.fitBounds(stops.map(stop => [stop.lat, stop.lng]), { padding: [30, 30], maxZoom: 9, animate: false });
     } else {
@@ -80,17 +83,18 @@ function Explore() {
 
   useEffect(() => {
     if (
-      selectedDestination &&
-      !filteredDestinations.some((destination) => destination.name === selectedDestination.name)
+      selectedDestination && !selectedDestination.id &&
+      !filteredDestinations.some((destination) => placeKey(destination) === placeKey(selectedDestination))
     ) {
       setSelectedDestination(null);
     }
   }, [filteredDestinations, selectedDestination]);
 
   const mapDestinations = useMemo(() => [
-    ...filteredDestinations.filter(destination => !stops.some(stop => stop.name === destination.name)),
+    ...filteredDestinations.filter(destination => !stops.some(stop => placeKey(stop) === placeKey(destination))),
     ...stops,
-  ], [filteredDestinations, stops]);
+    ...(selectedDestination?.id && !stops.some(stop => placeKey(stop) === placeKey(selectedDestination)) ? [selectedDestination] : []),
+  ], [filteredDestinations, stops, selectedDestination]);
   const totalKm = itineraryDistance(stops);
   const fitItinerary = () => {
     setSelectedDestination(null);
@@ -148,7 +152,7 @@ function Explore() {
         </Box>
 
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(250px, 320px) minmax(0, 1fr)" }, gap: 2.5, alignItems: "start" }}>
-          <Box sx={{ p: 2, border: "1px solid #283246", borderRadius: 3.5, background: "rgba(15, 20, 32, .92)" }}>
+          <Box sx={{ order:{xs:2,lg:0}, p: 2, border: "1px solid #283246", borderRadius: 3.5, background: "rgba(15, 20, 32, .92)" }}>
             <Typography sx={{ color: "#fff", fontWeight: 800, fontSize: 16 }}>Find a destination</Typography>
             <TextField
               fullWidth
@@ -182,10 +186,10 @@ function Explore() {
             </Box>
             <Box sx={{ maxHeight: { xs: 200, sm: 285, lg: 480 }, overflowY: "auto", pr: 0.5, display: "flex", flexDirection: "column", gap: 1 }}>
               {filteredDestinations.map((destination) => {
-                const selected = selectedDestination?.name === destination.name;
+                const selected = selectedDestination && placeKey(selectedDestination) === placeKey(destination);
                 return (
                   <Box
-                    key={destination.name}
+                    key={placeKey(destination)}
                     component="button"
                     type="button"
                     onClick={() => setSelectedDestination(destination)}
@@ -204,18 +208,19 @@ function Explore() {
             </Box>
           </Box>
 
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ order:{xs:1,lg:0}, minWidth: 0 }}>
+            <MapPlaceSearch onSelect={place=>{setQuery("");setCategory("All");setSelectedDestination(place);}} onRecenter={fitItinerary} selected={selectedDestination}/>
             <Box sx={{ height: { xs: 390, md: 610 }, overflow: "hidden", borderRadius: 3.5, border: "1px solid rgba(127, 111, 255, .55)", boxShadow: "0 16px 48px rgba(0, 0, 0, .28)" }}>
               <MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} maxZoom={15} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
                 <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                 <MapViewport destination={selectedDestination} stops={stops} fitVersion={fitVersion} />
                 {stops.length > 1 && <Polyline positions={stops.map(stop => [stop.lat, stop.lng])} pathOptions={{ color: "#8b7fff", weight: 4, dashArray: "9 8", opacity: .9 }} />}
                 {mapDestinations.map((destination) => {
-                  const selected = selectedDestination?.name === destination.name;
-                  const stopIndex = stops.findIndex(stop => stop.name === destination.name);
+                  const selected = selectedDestination && placeKey(selectedDestination) === placeKey(destination);
+                  const stopIndex = stops.findIndex(stop => placeKey(stop) === placeKey(destination));
                   return (
                     <CircleMarker
-                      key={destination.name}
+                      key={placeKey(destination)}
                       center={[destination.lat, destination.lng]}
                       radius={selected || stopIndex >= 0 ? 10 : 6}
                       pathOptions={{ color: "#fff", weight: selected || stopIndex >= 0 ? 3 : 1.5, fillColor: CATEGORY_COLOURS[destination.category], fillOpacity: 0.95 }}
@@ -238,11 +243,11 @@ function Explore() {
               <Box sx={{ mt: 2, p: { xs: 2, md: 2.5 }, borderRadius: 3, border: "1px solid #303A51", background: "linear-gradient(120deg, rgba(91,75,255,.2), rgba(12,18,29,.95))", display: "flex", gap: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" } }}>
                 <Box>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}><LocationOn sx={{ color: CATEGORY_COLOURS[selectedDestination.category] }} /><Typography sx={{ color: "#fff", fontWeight: 900, fontSize: 19 }}>{selectedDestination.name}</Typography></Box>
-                  <Typography sx={{ color: "#B0B8C7", mt: 0.5 }}>{selectedDestination.city}, {selectedDestination.state} · {selectedDestination.note}</Typography>
+                  <Typography sx={{ color: "#B0B8C7", mt: 0.5 }}>{[selectedDestination.district || selectedDestination.city, selectedDestination.state].filter(Boolean).join(", ")} · {selectedDestination.note}</Typography>
                 </Box>
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-                <Button onClick={() => handleAddStop(selectedDestination)} disabled={stops.length >= 12 || stops.some(stop => stop.name === selectedDestination.name)} variant="outlined" sx={{ color: "#D8D1FF", textTransform: "none", borderColor: "#8B7FFF" }}>Add to itinerary</Button>
-                <Button startIcon={<ExploreIcon />} onClick={() => handleFindStays(selectedDestination)} sx={{ flexShrink: 0, borderRadius: 2, color: "#fff", fontWeight: 800, textTransform: "none", background: "linear-gradient(135deg, #6C63FF, #00AEEF)" }}>Find stays</Button>
+                <Button onClick={() => handleAddStop(selectedDestination)} disabled={stops.length >= 12 || stops.some(stop => placeKey(stop) === placeKey(selectedDestination))} variant="outlined" sx={{ color: "#D8D1FF", textTransform: "none", borderColor: "#8B7FFF" }}>Add to itinerary</Button>
+                <Button disabled={!selectedDestination.city} startIcon={<ExploreIcon />} onClick={() => handleFindStays(selectedDestination)} sx={{ flexShrink: 0, borderRadius: 2, color: "#fff", fontWeight: 800, textTransform: "none", background: "linear-gradient(135deg, #6C63FF, #00AEEF)" }}>Find stays</Button>
                 </Box>
               </Box>
             ) : (
@@ -263,13 +268,13 @@ function Explore() {
               </Box>
               {stops.length === 0 ? <Typography sx={{ color: "#9BA4B5", mt: 2 }}>Choose a destination on the map or list and add it as a stop. Reorder stops for your own travel plan.</Typography> :
                 <Box component="ol" sx={{ listStyle: "none", p: 0, m: 0, mt: 2, display: "grid", gap: 1 }}>
-                  {stops.map((stop, index) => <Box component="li" key={stop.name} sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", bgcolor: "#0C121D", borderRadius: 2, p: 1.25 }}>
+                  {stops.map((stop, index) => <Box component="li" key={placeKey(stop)} sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", bgcolor: "#0C121D", borderRadius: 2, p: 1.25 }}>
                     <Box component="span" sx={{ color: "#D5CBFF", fontWeight: 900, borderRadius: 99, bgcolor: "#292247", p: "4px 9px" }}>{index + 1}</Box>
                     <Box sx={{ flex: 1, minWidth: 100 }}><Typography sx={{ color: "#fff", fontWeight: 800, fontSize: 13 }}>{stop.name}</Typography><Typography sx={{ color: "#9BA4B5", fontSize: 11 }}>{stop.city}</Typography></Box>
                     <Box sx={{ display: "flex", flexWrap: "wrap" }}>
                       <Button size="small" aria-label={`Move ${stop.name} earlier`} disabled={index === 0} onClick={() => { setSelectedDestination(null); setStops(current => moveStop(current,index,-1)); }} sx={{ minWidth: 36, color: "#B7B0FF" }}>↑</Button>
                       <Button size="small" aria-label={`Move ${stop.name} later`} disabled={index === stops.length - 1} onClick={() => { setSelectedDestination(null); setStops(current => moveStop(current,index,1)); }} sx={{ minWidth: 36, color: "#B7B0FF" }}>↓</Button>
-                      <Button size="small" onClick={() => { setSelectedDestination(null); setStops(current => current.filter(item => item.name !== stop.name)); }} aria-label={`Remove ${stop.name}`} sx={{ minWidth: 36, color: "#F5AE9B" }}>×</Button>
+                      <Button size="small" onClick={() => { setSelectedDestination(null); setStops(current => current.filter(item => placeKey(item) !== placeKey(stop))); }} aria-label={`Remove ${stop.name}`} sx={{ minWidth: 36, color: "#F5AE9B" }}>×</Button>
                     </Box>
                   </Box>)}
                 </Box>
@@ -278,11 +283,11 @@ function Explore() {
             </Box>
             <Box component="section" aria-labelledby="transport-data-heading" sx={{ mt: 2, p: { xs: 2, md: 2.5 }, border: "1px solid #303A51", borderRadius: 3.5, background: "#101725" }}>
               <Typography id="transport-data-heading" component="h3" sx={{ color: "#fff", fontSize: 18, fontWeight: 900, mb: 1 }}>Travel data availability</Typography>
-              <Typography sx={{ color: "#9BA4B5", fontSize: 13, mb: 1.5 }}>TEA has no verified live transit feed connected. Map locations use our curated list; schedules, live positions and fares are not displayed here.</Typography>
+              <Typography sx={{ color: "#9BA4B5", fontSize: 13, mb: 1.5 }}>TEA has no verified live transit feed connected. Map locations use our curated list and local GeoNames directory; schedules, live positions and fares are not displayed here.</Typography>
               {[["Flight","/flights"],["Train","/trains"],["Bus","/buses"],["Cab","/cabs"]].map(([label,path]) => <Box key={path} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, py: 1, borderTop: "1px solid #283246" }}>
                 <Typography sx={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{label}</Typography>
                 <Chip size="small" label="Live unavailable" sx={{ color: "#FFC79C", bgcolor: "#392A27" }} />
-                <RouterLink to={path} state={stops.length >= 2 ? {origin:stops[0].city,destination:stops[stops.length-1].city} : undefined} style={{ color: "#BCB4FF", fontSize: 12 }}>Check options ↗</RouterLink>
+                <RouterLink to={path} state={stops.length >= 2 ? {origin:stops[0].city || stops[0].name,destination:stops[stops.length-1].city || stops[stops.length-1].name} : undefined} style={{ color: "#BCB4FF", fontSize: 12 }}>Check options ↗</RouterLink>
               </Box>)}
             </Box>
           </Box>
