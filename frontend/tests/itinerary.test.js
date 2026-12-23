@@ -21,3 +21,20 @@ test("duplicate and malformed stops are rejected, max 12, invalid moves no-op",(
   assert.equal(moveStop(stops,0,-1),stops);
   assert.equal(addStop(Array.from({length:12},(_,i)=>({...delhi,name:String(i)})),agra).length,12);
 });
+
+test("directions handoff encodes only valid coordinates and allowed travel modes", async () => {
+  const { directionsUrl, ROUTE_MODES } = await import("../src/data/itinerary.js");
+  for (const [mode] of ROUTE_MODES) {
+    const url = new URL(directionsUrl(delhi, agra, mode));
+    assert.equal(url.origin, "https://www.google.com");
+    assert.equal(url.pathname, "/maps/dir/");
+    assert.equal(url.searchParams.get("api"), "1");
+    assert.equal(url.searchParams.get("origin"), "28.6129,77.2295");
+    assert.equal(url.searchParams.get("destination"), "27.1751,78.0421");
+    assert.equal(url.searchParams.get("travelmode"), mode);
+  }
+  assert.equal(directionsUrl(delhi, agra, "invalid"), null);
+  assert.equal(directionsUrl({lat: 91, lng: 1}, agra, "driving"), null);
+  assert.equal(directionsUrl(delhi, {lat: NaN, lng: 1}, "driving"), null);
+  assert.equal(directionsUrl(null, agra, "driving"), null);
+});

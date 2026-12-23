@@ -14,7 +14,7 @@ import {
 import { Explore as ExploreIcon, LocationOn, Search, HotelRounded, FlightRounded, TrainRounded, DirectionsBusRounded, LocalTaxiRounded, AutoAwesomeRounded, ArrowOutwardRounded } from "@mui/icons-material";
 
 import { DESTINATION_CATEGORIES, INDIA_DESTINATIONS } from "../data/indiaDestinations";
-import { addStop, moveStop, itineraryDistance } from "../data/itinerary";
+import { addStop, moveStop, itineraryDistance, directionsUrl, ROUTE_MODES } from "../data/itinerary";
 import "leaflet/dist/leaflet.css";
 import VectorBasemap from "../components/location/VectorBasemap";
 import FallbackCityLabels from "../components/location/FallbackCityLabels";
@@ -307,6 +307,22 @@ function Explore() {
                   </Box>)}
                 </Box>
               }
+              {stops.length > 1 && (
+                <Box component="section" aria-labelledby="directions-heading" sx={{ mt: 2, display: "grid", gap: 1 }}>
+                  <Typography id="directions-heading" component="h4" sx={{ color: "#fff", fontWeight: 800 }}>Directions between stops</Typography>
+                  <Typography sx={{ color: "#B8BDCB", fontSize: 12 }}>Choose a travel mode to open Google Maps in a new tab. Only the selected pair of coordinates is shared when you click.</Typography>
+                  {stops.slice(1).map((destination, index) => (
+                    <Box key={`${placeKey(stops[index])}-${placeKey(destination)}`} sx={{ p: 1.25, borderRadius: 2, bgcolor: "#0C121D", minWidth: 0 }}>
+                      <Typography sx={{ color: "#fff", fontSize: 13, fontWeight: 800, overflowWrap: "anywhere" }}>{stops[index].name} → {destination.name}</Typography>
+                      <Box sx={{ display: "flex", gap: .5, flexWrap: "wrap", mt: .5 }}>
+                        {ROUTE_MODES.map(([mode, label]) => (
+                          <Button key={mode} component="a" size="small" href={directionsUrl(stops[index], destination, mode)} target="_blank" rel="noopener noreferrer" aria-label={`${label} directions from ${stops[index].name} to ${destination.name} in Google Maps (new tab)`} sx={{ color: "#B7B0FF", textTransform: "none" }}>{label} ↗</Button>
+                        ))}
+                      </Box>
+                    </Box>
+                  ))}
+                </Box>
+              )}
               <Typography sx={{ color: "#B8BDCB", fontSize: 12, mt: 2 }}>Dashed lines join your selected stops directly. This is a rough geographic plan, not road routing, a timetable, a fare or a journey-time estimate. Stops reset when you leave this page.</Typography>
             </Box>
             <Box component="section" aria-labelledby="transport-data-heading" sx={{ mt: 2, p: { xs: 2, md: 2.5 }, border: "1px solid #303A51", borderRadius: 3.5, background: "#101725" }}>
