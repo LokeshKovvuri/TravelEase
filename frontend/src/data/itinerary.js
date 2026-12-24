@@ -20,3 +20,24 @@ export function moveStop(stops, index, delta) {
 export function itineraryDistance(stops) {
   return stops.slice(1).reduce((total, stop, index) => total + straightLineKm(stops[index], stop), 0);
 }
+
+// User-initiated handoff, not live in-app routing or booking.
+export const ROUTE_MODES = [
+  ["driving", "Driving"],
+  ["transit", "Transit"],
+  ["walking", "Walking"],
+  ["bicycling", "Cycling"],
+];
+
+export function directionsUrl(origin, destination, mode) {
+  const valid = point => point && Number.isFinite(point.lat) && Number.isFinite(point.lng)
+    && Math.abs(point.lat) <= 90 && Math.abs(point.lng) <= 180;
+  if (!valid(origin) || !valid(destination) || !ROUTE_MODES.some(([value]) => value === mode)) return null;
+  const params = new URLSearchParams({
+    api: "1",
+    origin: `${origin.lat},${origin.lng}`,
+    destination: `${destination.lat},${destination.lng}`,
+    travelmode: mode,
+  });
+  return `https://www.google.com/maps/dir/?${params}`;
+}

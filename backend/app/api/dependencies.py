@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.oauth2 import oauth2_scheme
 from app.core.security import verify_access_token
 from app.database.session import get_db
+from app.models.user import User
 from app.repositories.user_repository import UserRepository
 
 
